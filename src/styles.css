@@ -323,17 +323,9 @@ h1, h2 {
   height: var(--grosor);
   transform-origin: center bottom;
   transform: translateZ(calc(var(--grosor) / 2)) rotateX(90deg);
-  /* Hojas blancas con rayado fino y sombra hacia el fondo, más un filo oscuro
-     para que el grosor se despegue del color del papel de la página. */
-  background:
-    linear-gradient(to bottom, rgba(47, 42, 36, 0.28), rgba(47, 42, 36, 0) 55%),
-    repeating-linear-gradient(
-      to bottom,
-      #fffdf8 0,
-      #fffdf8 1px,
-      #cfc4b0 1px,
-      #cfc4b0 2px
-    );
+  /* Hojas claras con un degradado liso (sin rayado, que daba moiré) y un filo
+     oscuro para que el grosor se despegue del color del papel de la página. */
+  background: linear-gradient(to bottom, #d9cfbd 0%, #f4efe4 45%, #fffdf8 100%);
   box-shadow: inset 0 0 0 1px rgba(47, 42, 36, 0.45);
 }
 
