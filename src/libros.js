@@ -34,9 +34,9 @@ export const zenvar = {
       portada: '/portadas/el-canto-del-mundo.jpg',
       sinopsis: [
         'Los manantiales se apagan y el silencio cubre las montañas de Zenvar. Lira, una campesina que oye lo que otros han olvidado, emprende un viaje junto a Maeren, una cristalista marcada por la culpa, hacia el Manantial del Corazón, donde aún vibra la última nota del mundo. Por el camino hay templos donde se adora el silencio y bosques donde los ecos guardan memoria.',
-        'Una fantasía épica sobre un mundo agotado y sobre la responsabilidad que compartimos con el planeta.',
+        'Una fantasía épica sobre un mundo agotado y sobre la responsabilidad que compartimos con el planeta. Si le interesa, puede leerlo en Amazon.',
       ],
-      amazon: null, // PENDIENTE: enlace de Amazon/KDP.
+      amazon: 'https://www.amazon.es/El-Canto-del-Mundo-historia-ebook/dp/B0G4VZW4MD',
     },
   ],
 }
@@ -52,9 +52,9 @@ export const costumbristas = {
       portada: '/portadas/donde-aun-cabemos-todos.jpg',
       sinopsis: [
         'Miguel Ortega lleva treinta y siete años con el mismo coche. A sus sesenta y cinco tiene que cambiarlo, y descubre que aquel coche era el único sitio donde su familia, la que tiene y la que perdió, todavía cabía.',
-        'Una historia de humor seco y ternura cotidiana sobre lo que guardamos sin darnos cuenta, y sobre lo que, tarde o temprano, hay que aprender a soltar.',
+        'Una historia de humor seco y ternura cotidiana sobre lo que guardamos sin darnos cuenta, y sobre lo que, tarde o temprano, hay que aprender a soltar. Si se reconoce en él, puede leerla en Amazon.',
       ],
-      amazon: null, // PENDIENTE: enlace de Amazon/KDP.
+      amazon: 'https://www.amazon.es/Donde-a%C3%BAn-cabemos-todos-familia-ebook/dp/B0HM888N4N',
     },
     {
       id: 'la-casa-no-olvida',
@@ -63,9 +63,9 @@ export const costumbristas = {
       portada: '/portadas/la-casa-no-olvida.jpg',
       sinopsis: [
         'Claudia creyó haber dejado atrás el pasado: el pueblo, la casa, el pozo. Pero una llamada la devuelve a San Xusto de Bréamo, donde alguien desapareció y algo quedó enterrado. A medida que la realidad se resquebraja, tendrá que responder a una pregunta que lleva años evitando: qué ocurrió realmente aquella noche.',
-        'Un thriller psicológico sobre la culpa, la memoria y los secretos que persiguen.',
+        'Un thriller psicológico sobre la culpa, la memoria y los secretos que persiguen. Si quiere saber la respuesta, la encontrará en Amazon.',
       ],
-      amazon: null, // PENDIENTE: enlace de Amazon/KDP.
+      amazon: 'https://www.amazon.es/casa-olvida-%C3%81lvaro-Irles-Melgarejo-ebook/dp/B0H2SNNWH3',
     },
   ],
 }
