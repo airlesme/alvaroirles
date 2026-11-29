@@ -189,6 +189,9 @@ h1, h2 {
 
 .grupo-cabecera h2 { font-size: 1.9rem; }
 
+.grupo-relatos .grupo-cabecera { border-top-color: var(--linea); }
+.grupo-relatos .ficha { grid-template-columns: 10rem minmax(0, 1fr); }
+
 .grupo-entrada {
   margin: 1rem 0 0;
   max-width: 38rem;
@@ -214,6 +217,123 @@ h1, h2 {
   aspect-ratio: 2 / 3;
   object-fit: cover;
   border: 1px solid var(--linea);
+}
+
+/* Portada como libro en 3D: tapa, lomo a la izquierda y cantos de las páginas
+   arriba. El grosor y el color del lomo se ajustan con --grosor y --lomo. */
+.libro3d {
+  --grosor: 1.9rem;
+  --lomo: #3e3629;
+  perspective: 1600px;
+  perspective-origin: 50% 20%;
+  align-self: start;
+  padding: 0.75rem 0.5rem 0.75rem var(--grosor);
+  filter: drop-shadow(0.55rem 0.9rem 0.85rem rgba(47, 42, 36, 0.28));
+}
+
+.libro3d-cuerpo {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  transform-style: preserve-3d;
+  transform: rotateX(-7deg) rotateY(24deg);
+  transition: transform 0.5s ease;
+}
+
+.ficha:hover .libro3d-cuerpo { transform: rotateX(-6deg) rotateY(14deg); }
+
+.libro3d-tapa,
+.libro3d-cuerpo::before {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(calc(var(--grosor) / 2));
+}
+
+.libro3d-tapa {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--lomo);
+  border-radius: 0 2px 2px 0;
+}
+
+/* Pliegue de la tapa junto al lomo. */
+.libro3d-cuerpo::before {
+  content: '';
+  z-index: 1;
+  transform: translateZ(calc(var(--grosor) / 2 + 0.5px));
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.45) 0,
+    rgba(255, 255, 255, 0.16) 2.2%,
+    rgba(0, 0, 0, 0.18) 4.5%,
+    rgba(0, 0, 0, 0) 9%,
+    rgba(0, 0, 0, 0) 94%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  pointer-events: none;
+}
+
+.libro3d-lomo {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--grosor));
+  width: var(--grosor);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: right center;
+  transform: translateZ(calc(var(--grosor) / 2)) rotateY(-90deg);
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.38),
+      rgba(255, 255, 255, 0.1) 30%,
+      rgba(0, 0, 0, 0.05) 60%,
+      rgba(0, 0, 0, 0.32)
+    ),
+    var(--lomo);
+}
+
+/* Franja clara con el título, de abajo arriba como en los lomos españoles. */
+.libro3d-lomo span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 84%;
+  padding: 0.7rem 0;
+  width: 72%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #f3eee4;
+  color: #000;
+  font-family: var(--serif-titulos);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.libro3d-cantos {
+  position: absolute;
+  left: 0;
+  right: 3px;
+  top: calc(-1 * var(--grosor));
+  height: var(--grosor);
+  transform-origin: center bottom;
+  transform: translateZ(calc(var(--grosor) / 2)) rotateX(90deg);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #f4efe5 0,
+      #f4efe5 1px,
+      #ddd4c3 1px,
+      #ddd4c3 2px
+    );
 }
 
 .ficha-portada-vacia {
@@ -354,9 +474,12 @@ a:focus-visible {
   .grupo-libros { padding: 3rem 0 1rem; }
   .ficha { grid-template-columns: 1fr; gap: 1.75rem; padding: 2.5rem 0; }
   .ficha-portada { max-width: 11rem; }
+  .libro3d { max-width: 12.5rem; }
+  .grupo-relatos .ficha { grid-template-columns: 1fr; }
   .suscripcion { padding: 2rem 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .ficha:hover .libro3d-cuerpo { transform: rotateX(-7deg) rotateY(24deg); }
 }
