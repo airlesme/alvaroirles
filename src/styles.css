@@ -219,11 +219,11 @@ h1, h2 {
   border: 1px solid var(--linea);
 }
 
-/* Portada como libro en 3D: tapa, lomo a la izquierda y cantos de las páginas
-   arriba. El grosor y el color del lomo se ajustan con --grosor y --lomo. */
+/* Portada como libro en 3D: tapa, lomo negro a la izquierda y cantos de las
+   páginas arriba. El grosor y el color del lomo se ajustan con --grosor y --lomo. */
 .libro3d {
   --grosor: 1.9rem;
-  --lomo: #3e3629;
+  --lomo: #111;
   perspective: 1600px;
   perspective-origin: 50% 20%;
   align-self: start;
@@ -297,7 +297,7 @@ h1, h2 {
     var(--lomo);
 }
 
-/* Franja clara con el título, de abajo arriba como en los lomos españoles. */
+/* Título en blanco, de abajo arriba como en los lomos españoles. */
 .libro3d-lomo span {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
@@ -308,14 +308,12 @@ h1, h2 {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #f3eee4;
-  color: #000;
+  color: #fff;
   font-family: var(--serif-titulos);
   font-size: 0.68rem;
   letter-spacing: 0.06em;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
 .libro3d-cantos {
