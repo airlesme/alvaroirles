@@ -297,10 +297,9 @@ h1, h2 {
     var(--lomo);
 }
 
-/* Título en blanco, de abajo arriba como en los lomos españoles. */
+/* Título en blanco, de arriba abajo. */
 .libro3d-lomo span {
   writing-mode: vertical-rl;
-  transform: rotate(180deg);
   max-height: 84%;
   padding: 0.7rem 0;
   width: 72%;
