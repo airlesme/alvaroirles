@@ -46,9 +46,9 @@ function Ficha({ libro }) {
             Ver en Amazon
           </a>
         ) : (
-          <span className="boton boton-inactivo" aria-disabled="true">
-            Próximamente en Amazon
-          </span>
+          <button type="button" className="boton" disabled>
+            Próximamente
+          </button>
         )}
       </div>
     </article>
