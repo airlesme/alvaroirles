@@ -1,0 +1,99 @@
+import { useEffect } from 'react'
+import { zenvar, costumbristas } from '../libros.js'
+
+function Portada({ libro }) {
+  if (libro.portada) {
+    return (
+      <img
+        className="ficha-portada"
+        src={libro.portada}
+        alt={`Portada de ${libro.titulo}`}
+        width="400"
+        height="600"
+        loading="lazy"
+      />
+    )
+  }
+  return (
+    <div className="ficha-portada ficha-portada-vacia" aria-hidden="true">
+      <span>{libro.titulo ?? ''}</span>
+    </div>
+  )
+}
+
+function Ficha({ libro }) {
+  return (
+    <article className="ficha" id={libro.id}>
+      <Portada libro={libro} />
+      <div className="ficha-texto">
+        {libro.serie && <p className="ficha-serie">{libro.serie}</p>}
+        <h3>{libro.titulo ?? <span className="marcador">Título pendiente</span>}</h3>
+        {libro.sinopsis.length > 0 ? (
+          libro.sinopsis.map((parrafo, i) => <p key={i}>{parrafo}</p>)
+        ) : (
+          <p className="marcador">Sinopsis pendiente.</p>
+        )}
+        {libro.amazon ? (
+          <a className="boton" href={libro.amazon} target="_blank" rel="noopener noreferrer">
+            Ver en Amazon
+          </a>
+        ) : (
+          <span className="boton boton-inactivo" aria-disabled="true">
+            Próximamente en Amazon
+          </span>
+        )}
+      </div>
+    </article>
+  )
+}
+
+function Grupo({ grupo }) {
+  return (
+    <section className="grupo-libros">
+      <header className="grupo-cabecera">
+        <h2>{grupo.titulo}</h2>
+        {grupo.entrada && <p className="grupo-entrada">{grupo.entrada}</p>}
+      </header>
+      {grupo.libros.map((libro) => (
+        <Ficha key={libro.id} libro={libro} />
+      ))}
+    </section>
+  )
+}
+
+// PENDIENTE: conectar a un servicio de correo. Hoy el formulario no envía nada.
+function Suscripcion() {
+  return (
+    <section className="suscripcion" aria-labelledby="suscripcion-titulo">
+      <h2 id="suscripcion-titulo">Un relato de Zenvar, gratis</h2>
+      <p>
+        Deja tu correo y te lo enviaré cuando esté listo.
+      </p>
+      <form className="formulario" onSubmit={(e) => e.preventDefault()}>
+        <label htmlFor="correo">Correo electrónico</label>
+        <div className="formulario-fila">
+          <input id="correo" name="correo" type="email" autoComplete="email" disabled />
+          <button type="submit" className="boton" disabled>Próximamente</button>
+        </div>
+      </form>
+    </section>
+  )
+}
+
+export default function Libros() {
+  useEffect(() => {
+    document.title = 'Libros · Álvaro Irles'
+    return () => { document.title = 'Álvaro Irles · Narrador de historias' }
+  }, [])
+
+  return (
+    <div className="libros">
+      <section className="seccion libros-cabecera">
+        <h1>Libros</h1>
+      </section>
+      <Grupo grupo={zenvar} />
+      <Suscripcion />
+      <Grupo grupo={costumbristas} />
+    </div>
+  )
+}

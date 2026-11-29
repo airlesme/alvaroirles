@@ -18,10 +18,17 @@ export default function Inicio() {
             imágenes y código.
           </p>
         </div>
-        {/* PENDIENTE: retrato de estudio. Sustituir el marco por
-            <img src="/retrato.jpg" alt="Álvaro Irles" /> */}
-        <figure className="retrato" aria-hidden="true">
-          <div className="retrato-marco" />
+        <figure className="retrato">
+          <picture>
+            <source srcSet="/retrato.webp" type="image/webp" />
+            <img
+              src="/retrato.jpg"
+              alt="Retrato de Álvaro Irles con jersey negro de cuello alto y una pipa"
+              width="640"
+              height="800"
+              fetchpriority="high"
+            />
+          </picture>
         </figure>
       </section>
 
