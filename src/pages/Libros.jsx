@@ -4,14 +4,22 @@ import { zenvar, costumbristas } from '../libros.js'
 function Portada({ libro }) {
   if (libro.portada) {
     return (
-      <img
-        className="ficha-portada"
-        src={libro.portada}
-        alt={`Portada de ${libro.titulo}`}
-        width="400"
-        height="600"
-        loading="lazy"
-      />
+      <div className="libro3d" style={libro.lomo ? { '--lomo': libro.lomo } : undefined}>
+        <div className="libro3d-cuerpo">
+          <img
+            className="libro3d-tapa"
+            src={libro.portada}
+            alt={`Portada de ${libro.titulo}`}
+            width="500"
+            height="750"
+            loading="lazy"
+          />
+          <div className="libro3d-lomo" aria-hidden="true">
+            <span>{libro.titulo}</span>
+          </div>
+          <div className="libro3d-cantos" aria-hidden="true" />
+        </div>
+      </div>
     )
   }
   return (
@@ -47,9 +55,9 @@ function Ficha({ libro }) {
   )
 }
 
-function Grupo({ grupo }) {
+function Grupo({ grupo, clase }) {
   return (
-    <section className="grupo-libros">
+    <section className={clase ? `grupo-libros ${clase}` : 'grupo-libros'}>
       <header className="grupo-cabecera">
         <h2>{grupo.titulo}</h2>
         {grupo.entrada && <p className="grupo-entrada">{grupo.entrada}</p>}
@@ -93,7 +101,7 @@ export default function Libros() {
       </section>
       <Grupo grupo={zenvar} />
       <Suscripcion />
-      <Grupo grupo={costumbristas} />
+      <Grupo grupo={costumbristas} clase="grupo-relatos" />
     </div>
   )
 }
