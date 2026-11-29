@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { zenvar, costumbristas } from '../libros.js'
+import { zenvar, costumbristas, perfilAmazon } from '../libros.js'
 
 function Portada({ libro }) {
   if (libro.portada) {
@@ -98,6 +98,11 @@ export default function Libros() {
     <div className="libros">
       <section className="seccion libros-cabecera">
         <h1>Libros</h1>
+        <p className="libros-perfil">
+          <a className="enlace" href={perfilAmazon} target="_blank" rel="noopener noreferrer">
+            Todos mis libros en Amazon
+          </a>
+        </p>
       </section>
       <Grupo grupo={zenvar} />
       <Suscripcion />

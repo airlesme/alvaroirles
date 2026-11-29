@@ -9,6 +9,10 @@
 //   sinopsis    Lista de párrafos.
 //   amazon      Enlace a la ficha de Amazon/KDP.
 
+// Perfil de autor en Amazon, enlazado arriba de la página de Libros.
+export const perfilAmazon =
+  'https://www.amazon.es/stores/%C3%81lvaro-Irles-Melgarejo/author/B0GC563JH6'
+
 export const zenvar = {
   titulo: 'Zenvar',
   entrada:
@@ -46,17 +50,6 @@ export const costumbristas = {
   entrada: null, // PENDIENTE: una o dos líneas de presentación.
   libros: [
     {
-      id: 'donde-aun-cabemos-todos',
-      titulo: 'Donde aún cabemos todos',
-      serie: null,
-      portada: '/portadas/donde-aun-cabemos-todos.jpg',
-      sinopsis: [
-        'Miguel Ortega lleva treinta y siete años con el mismo coche. A sus sesenta y cinco tiene que cambiarlo, y descubre que aquel coche era el único sitio donde su familia, la que tiene y la que perdió, todavía cabía.',
-        'Una historia de humor seco y ternura cotidiana sobre lo que guardamos sin darnos cuenta, y sobre lo que, tarde o temprano, hay que aprender a soltar. Si se reconoce en él, puede leerla en Amazon.',
-      ],
-      amazon: 'https://www.amazon.es/Donde-a%C3%BAn-cabemos-todos-familia-ebook/dp/B0HM888N4N',
-    },
-    {
       id: 'la-casa-no-olvida',
       titulo: 'La casa no olvida',
       serie: null,
@@ -66,6 +59,17 @@ export const costumbristas = {
         'Un thriller psicológico sobre la culpa, la memoria y los secretos que persiguen. Si quiere saber la respuesta, la encontrará en Amazon.',
       ],
       amazon: 'https://www.amazon.es/casa-olvida-%C3%81lvaro-Irles-Melgarejo-ebook/dp/B0H2SNNWH3',
+    },
+    {
+      id: 'donde-aun-cabemos-todos',
+      titulo: 'Donde aún cabemos todos',
+      serie: null,
+      portada: '/portadas/donde-aun-cabemos-todos.jpg',
+      sinopsis: [
+        'Miguel Ortega lleva treinta y siete años con el mismo coche. A sus sesenta y cinco tiene que cambiarlo, y descubre que aquel coche era el único sitio donde su familia, la que tiene y la que perdió, todavía cabía.',
+        'Una historia de humor seco y ternura cotidiana sobre lo que guardamos sin darnos cuenta, y sobre lo que, tarde o temprano, hay que aprender a soltar. Si se reconoce en él, puede leerla en Amazon.',
+      ],
+      amazon: 'https://www.amazon.es/Donde-a%C3%BAn-cabemos-todos-familia-ebook/dp/B0HM888N4N',
     },
   ],
 }
