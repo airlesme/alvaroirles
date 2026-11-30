@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom'
 import { secciones } from '../secciones.js'
+import { zenvar } from '../libros.js'
+import Portada3D from '../components/Portada3D.jsx'
+
+// Libro destacado en la portada: el primero de Zenvar (Las raíces del silencio).
+const destacado = zenvar.libros[0]
 
 export default function Inicio() {
   const puertas = secciones.filter((s) => s.puerta)
-  const opiniones = secciones.find((s) => s.ruta === 'opiniones')
 
   return (
     <>
@@ -16,6 +20,9 @@ export default function Inicio() {
           <p className="lema">
             Observo el mundo con mirada crítica y lo cuento con palabras,
             imágenes y código.
+          </p>
+          <p className="presentacion-mas">
+            <Link to="/sobre-mi" className="enlace">Más sobre mí</Link>
           </p>
         </div>
         <figure className="retrato">
@@ -32,6 +39,19 @@ export default function Inicio() {
         </figure>
       </section>
 
+      <section className="destacado" aria-labelledby="destacado-titulo">
+        <Link to="/libros" className="destacado-portada" tabIndex={-1} aria-hidden="true">
+          <Portada3D libro={destacado} />
+        </Link>
+        <div className="destacado-texto">
+          <p className="destacado-etiqueta">Novelas</p>
+          <p className="ficha-serie">{destacado.serie}</p>
+          <h2 id="destacado-titulo">{destacado.titulo}</h2>
+          <p className="destacado-entrada">{zenvar.entrada}</p>
+          <Link to="/libros" className="enlace">Ver todos los libros</Link>
+        </div>
+      </section>
+
       <section className="puertas" aria-label="Secciones">
         {puertas.map((s) => (
           <Link key={s.ruta} to={`/${s.ruta}`} className="puerta">
@@ -39,12 +59,6 @@ export default function Inicio() {
             <span className="puerta-flecha" aria-hidden="true">→</span>
           </Link>
         ))}
-      </section>
-
-      <section className="opiniones">
-        <h2>{opiniones.titulo}</h2>
-        {/* PENDIENTE: lista de textos cortos. */}
-        <Link to={`/${opiniones.ruta}`} className="enlace">Leer opiniones</Link>
       </section>
     </>
   )
