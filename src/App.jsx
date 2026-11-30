@@ -1,19 +1,26 @@
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route } from 'react-router-dom'
 import Layout from './Layout.jsx'
 import Inicio from './pages/Inicio.jsx'
-import Seccion from './pages/Seccion.jsx'
 import Libros from './pages/Libros.jsx'
+import Seccion from './pages/Seccion.jsx'
+import { ListaBlog, EntradaBlog } from './pages/Blog.jsx'
+import SobreMi from './pages/SobreMi.jsx'
 import NoEncontrada from './pages/NoEncontrada.jsx'
-import { secciones } from './secciones.js'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
-        {secciones.map((s) => (
-          <Route key={s.ruta} path={s.ruta} element={s.ruta === 'libros' ? <Libros /> : <Seccion titulo={s.titulo} />} />
-        ))}
+        <Route path="libros" element={<Libros />} />
+        {/* Apps retirada por ahora: se replanteará como experiencias. */}
+        <Route path="apps" element={<Navigate to="/" replace />} />
+        <Route path="fotografia" element={<Seccion titulo="Fotografía" />} />
+        <Route path="blog" element={<ListaBlog />} />
+        <Route path="blog/:id" element={<EntradaBlog />} />
+        <Route path="sobre-mi" element={<SobreMi />} />
+        {/* La antigua sección «Opiniones» ahora es el blog. */}
+        <Route path="opiniones" element={<Navigate to="/blog" replace />} />
         <Route path="*" element={<NoEncontrada />} />
       </Route>
     </Routes>

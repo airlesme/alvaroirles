@@ -1,7 +1,8 @@
-// Secciones del sitio. Las tres primeras son las «puertas» de la portada.
+// Secciones del sitio, en el orden del menú. Las que llevan «puerta» salen
+// también como puertas en la portada (Libros tiene su propio bloque allí).
 export const secciones = [
-  { ruta: 'libros', titulo: 'Libros', puerta: true },
-  { ruta: 'apps', titulo: 'Apps', puerta: true },
+  { ruta: 'libros', titulo: 'Libros', puerta: false },
   { ruta: 'fotografia', titulo: 'Fotografía', puerta: true },
-  { ruta: 'opiniones', titulo: 'Opiniones', puerta: false },
+  { ruta: 'blog', titulo: 'Blog', puerta: true },
+  { ruta: 'sobre-mi', titulo: 'Sobre mí', puerta: false },
 ]

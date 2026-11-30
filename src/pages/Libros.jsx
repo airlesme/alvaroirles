@@ -1,38 +1,11 @@
-import { useEffect } from 'react'
 import { zenvar, costumbristas, perfilAmazon } from '../libros.js'
-
-function Portada({ libro }) {
-  if (libro.portada) {
-    return (
-      <div className="libro3d" style={libro.lomo ? { '--lomo': libro.lomo } : undefined}>
-        <div className="libro3d-cuerpo">
-          <img
-            className="libro3d-tapa"
-            src={libro.portada}
-            alt={`Portada de ${libro.titulo}`}
-            width="500"
-            height="750"
-            loading="lazy"
-          />
-          <div className="libro3d-lomo" aria-hidden="true">
-            <span>{libro.titulo}</span>
-          </div>
-          <div className="libro3d-cantos" aria-hidden="true" />
-        </div>
-      </div>
-    )
-  }
-  return (
-    <div className="ficha-portada ficha-portada-vacia" aria-hidden="true">
-      <span>{libro.titulo ?? ''}</span>
-    </div>
-  )
-}
+import Portada3D from '../components/Portada3D.jsx'
+import useTitulo from '../components/useTitulo.js'
 
 function Ficha({ libro }) {
   return (
     <article className="ficha" id={libro.id}>
-      <Portada libro={libro} />
+      <Portada3D libro={libro} />
       <div className="ficha-texto">
         {libro.serie && <p className="ficha-serie">{libro.serie}</p>}
         <h3>{libro.titulo ?? <span className="marcador">Título pendiente</span>}</h3>
@@ -89,10 +62,7 @@ function Suscripcion() {
 }
 
 export default function Libros() {
-  useEffect(() => {
-    document.title = 'Libros · Álvaro Irles'
-    return () => { document.title = 'Álvaro Irles · Narrador de historias' }
-  }, [])
+  useTitulo('Libros')
 
   return (
     <div className="libros">

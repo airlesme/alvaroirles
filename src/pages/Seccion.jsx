@@ -1,10 +1,7 @@
-import { useEffect } from 'react'
+import useTitulo from '../components/useTitulo.js'
 
 export default function Seccion({ titulo }) {
-  useEffect(() => {
-    document.title = `${titulo} · Álvaro Irles`
-    return () => { document.title = 'Álvaro Irles · Narrador de historias' }
-  }, [titulo])
+  useTitulo(titulo)
 
   return (
     <section className="seccion">
