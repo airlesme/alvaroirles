@@ -30,7 +30,7 @@ export const zenvar = {
         'En Zenvar todo canta. La Esencia mana del suelo y se guarda en cristales que dan luz a las ciudades y agua a los pisos altos. Funciona tan bien que nadie la escucha. Cuando la torre nueva de Dorhavn se rompe delante de cinco mil personas, todos preguntan cuántos han quedado debajo y quién pagará. Nadie pregunta por qué cayó. Nadie, salvo una chica de quince años que, antes de que nada se rompiera, oyó algo que nadie más oyó.',
         'Cien días después, en un pueblo donde nadie conoce su apellido, empieza a reunir lo que nadie quiso averiguar. La respuesta está en el único lugar del mundo donde no debería entrar. La pregunta no es si conseguirá entrar, sino qué tendrá que entregar a cambio.',
       ],
-      amazon: null, // PENDIENTE: enlace de Amazon/KDP.
+      amazon: 'https://www.amazon.es/dp/B0HT92474V',
     },
     {
       id: 'el-canto-del-mundo',
