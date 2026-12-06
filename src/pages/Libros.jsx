@@ -1,4 +1,4 @@
-import { zenvar, costumbristas, perfilAmazon } from '../libros.js'
+import { zenvar, oeste, costumbristas, perfilAmazon } from '../libros.js'
 import Portada3D from '../components/Portada3D.jsx'
 import useTitulo from '../components/useTitulo.js'
 
@@ -22,6 +22,14 @@ function Ficha({ libro }) {
           <button type="button" className="boton" disabled>
             Próximamente
           </button>
+        )}
+        {libro.album && (
+          <div className="ficha-album">
+            <p>{libro.album.nota}</p>
+            <a className="enlace" href={libro.album.enlace} target="_blank" rel="noopener noreferrer">
+              Escuchar el álbum en YouTube
+            </a>
+          </div>
         )}
       </div>
     </article>
@@ -76,6 +84,7 @@ export default function Libros() {
       </section>
       <Grupo grupo={zenvar} />
       <Suscripcion />
+      <Grupo grupo={oeste} />
       <Grupo grupo={costumbristas} clase="grupo-relatos" />
     </div>
   )

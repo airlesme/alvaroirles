@@ -8,6 +8,7 @@
 //               JPG a 500 × 750 px (2:3). Se muestra como un libro en 3D.
 //   sinopsis    Lista de párrafos.
 //   amazon      Enlace a la ficha de Amazon/KDP.
+//   album       Opcional. Álbum que acompaña al libro: { nota, enlace }.
 
 // Perfil de autor en Amazon, enlazado arriba de la página de Libros.
 export const perfilAmazon =
@@ -70,6 +71,29 @@ export const costumbristas = {
         'Una historia de humor seco y ternura cotidiana sobre lo que guardamos sin darnos cuenta, y sobre lo que, tarde o temprano, hay que aprender a soltar. Si te reconoces en él, puedes leerla en Amazon.',
       ],
       amazon: 'https://www.amazon.es/Donde-a%C3%BAn-cabemos-todos-familia-ebook/dp/B0HM888N4N',
+    },
+  ],
+}
+
+export const oeste = {
+  titulo: 'Del Oeste',
+  entrada: null, // PENDIENTE: una o dos líneas de presentación (o el nombre de la serie).
+  libros: [
+    {
+      id: 'abilene-o-nada',
+      titulo: 'Abilene o nada',
+      serie: null, // PENDIENTE: ¿«Las canciones de Silas Crane», libro 1?
+      portada: '/portadas/abilene-o-nada.jpg',
+      sinopsis: [
+        'Texas, 1871. Jonah Reed, desertor del 6.º de Caballería, es acusado del atraco a una casa de banca de Fort Griffin en el que muere el cajero: su revólver aparece en el callejón y la Policía del Estado, la ley del gobernador en un condado sin sheriff, no necesita más. Jonah huye hacia el norte, hacia Abilene, Kansas, la única ciudad donde un juez honrado puede escucharle, con un trovador, Silas Crane, que vio el atraco desde una ventana y que guarda un silencio que le pesa más que el miedo.',
+        'En trescientas millas de vados, tormentas y territorio indio, les siguen un teniente que ya ha decidido el veredicto y un cazarrecompensas con una regla que nunca rompe, mientras en un paso del río Rojo una jefa de posta decide si arriesga su puesto por lo que dice su libro de registro. Un western de persecución, lealtad y ley corrupta en la última temporada de Abilene como ciudad del ganado, con rigor histórico y la tensión de los grandes westerns del cine.',
+      ],
+      amazon: 'https://www.amazon.es/dp/B0HDKP9Y3R',
+      album: {
+        nota:
+          'La novela tiene banda sonora: un álbum de trece canciones que cuenta la historia desde el punto de vista de Silas Crane, el trovador.',
+        enlace: 'https://youtube.com/playlist?list=PLCUCKG0d_HnQ',
+      },
     },
   ],
 }
