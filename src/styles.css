@@ -412,6 +412,13 @@ h1, h2 {
 
 .boton:disabled:hover { background: transparent; border-color: var(--linea); }
 
+.ficha-album {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+}
+.ficha-texto .ficha-album p { margin: 0 0 0.5rem; font-style: italic; color: var(--tinta-suave); }
+
 /* Suscripción */
 .suscripcion {
   margin: 2rem 0;
