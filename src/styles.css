@@ -501,6 +501,76 @@ a.entradas-titulo:hover { color: var(--tierra); }
 .sobre-mi { max-width: 40rem; }
 .sobre-mi p { margin: 0 0 1.25rem; }
 
+/* Experiencias */
+.experiencias-entrada { margin: -0.75rem 0 3rem; }
+
+.captura {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--linea);
+  background: var(--papel-hondo);
+}
+
+.experiencia {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  padding: 3rem 0;
+  border-top: 1px solid var(--tinta);
+}
+
+.experiencia + .experiencia { border-top-color: var(--linea); }
+.experiencia p { margin: 0 0 1rem; }
+.experiencia .ficha-serie { margin: 0; }
+.experiencia h2 { font-size: 1.9rem; margin: 0.35rem 0 1rem; }
+.experiencia h2 a { text-decoration: none; }
+.experiencia h2 a:hover { color: var(--tierra); }
+
+.experiencia-ficha > .ficha-serie { margin: 0 0 0.35rem; }
+
+.experiencia-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: 4rem;
+  padding: 2.5rem 0 3.5rem;
+}
+
+.experiencia-texto { max-width: 38rem; }
+.experiencia-texto p { margin: 0 0 1.25rem; }
+
+.experiencia-detalles {
+  list-style: none;
+  align-self: start;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--linea);
+  font-size: 1.05rem;
+  color: var(--tinta-suave);
+}
+
+.experiencia-detalles li { padding: 0.6rem 0; border-bottom: 1px solid var(--linea); }
+
+.experiencia-libro {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  margin-bottom: 3rem;
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--tinta);
+  border-bottom: 1px solid var(--linea);
+}
+
+.experiencia-libro .libro3d { --grosor: 1.5rem; }
+.experiencia-libro .libro3d-lomo span { font-size: 0.55rem; }
+.experiencia-libro h2 { font-size: 1.6rem; margin: 0.35rem 0; }
+.experiencia-libro p { margin: 0 0 0.75rem; }
+.experiencia-libro .ficha-serie { margin: 0; }
+
 /* Pie */
 .pie {
   display: flex;
@@ -550,6 +620,9 @@ a:focus-visible {
   .libro3d { max-width: 14rem; }
   .grupo-relatos .ficha { grid-template-columns: 1fr; }
   .suscripcion { padding: 2rem 1.25rem; }
+  .experiencia { grid-template-columns: 1fr; gap: 1.5rem; padding: 2rem 0; }
+  .experiencia-cuerpo { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 0 2.5rem; }
+  .experiencia-libro { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
