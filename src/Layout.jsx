@@ -3,10 +3,13 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { secciones } from './secciones.js'
 
 export default function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    // Con #ancla (p. ej. /libros#abilene-o-nada) se baja hasta ese elemento.
+    const destino = hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+    if (destino) destino.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return (
     <div className="pagina">

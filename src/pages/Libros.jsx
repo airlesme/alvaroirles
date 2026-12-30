@@ -1,4 +1,6 @@
 import { zenvar, oeste, costumbristas, perfilAmazon } from '../libros.js'
+import { Link } from 'react-router-dom'
+import { experienciasDe } from '../experiencias.js'
 import Portada3D from '../components/Portada3D.jsx'
 import useTitulo from '../components/useTitulo.js'
 
@@ -31,6 +33,12 @@ function Ficha({ libro }) {
             </a>
           </div>
         )}
+        {experienciasDe(libro.id).map((e) => (
+          <div key={e.id} className="ficha-album">
+            <p>{e.enLibro ?? e.resumen}</p>
+            <Link className="enlace" to={`/experiencias/${e.id}`}>{e.accion}</Link>
+          </div>
+        ))}
       </div>
     </article>
   )

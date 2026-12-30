@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Pulso, el juego de Thalenor · Álvaro Irles</title>
+<meta name="description" content="Pulso, el juego de fichas y dados que se echa en Thalenor. Juega gratis contra la máquina en el navegador: tres niveles, nueve mesas y 32 fichas ilustradas.">
+<link rel="canonical" href="https://alvaroirles.com/apps/pulso/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Pulso, el juego de Thalenor">
+<meta property="og:description" content="Fichas, dados y un pulso contra la máquina, en una mesa del mundo de Zenvar.">
+<meta property="og:url" content="https://alvaroirles.com/apps/pulso/">
+<meta property="og:image" content="https://alvaroirles.com/capturas/pulso-compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;600;700&family=Grenze:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"../comun/three-0.180.0/build/three.module.min.js","three/addons/":"../comun/three-0.180.0/examples/jsm/"}}</script>
+</head><body class="carga">
+<canvas id="gl"></canvas><div id="etiquetas"></div><div id="guia"></div>
+<header id="barra"><div id="rival"><b></b><span></span></div><div id="latidos"></div><nav><button id="b-tiza" aria-label="Pizarra de la partida"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4zM7 9h7M7 13h10M9 17l-2 4M15 17l2 4"/></svg></button><button id="b-libro" aria-label="Reglas y fichas"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button><button id="b-menu" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav></header>
+<div id="cartel" aria-live="polite"><b></b><span></span></div>
+<section id="panel"><p id="aviso" aria-live="polite"></p><div id="detalle"></div><div id="botones"></div></section>
+<section id="titulo"><h1>Pulso</h1><p>El juego de fichas y dados de Thalenor</p><div class="col"><button class="gordo" id="t-jugar">Echar un pulso</button><button id="t-aprender">Aprender en cuatro latidos</button><button id="t-libro">Reglas y fichas</button></div><p class="origen">Ambientado en el mundo de <a href="/libros#las-raices-del-silencio">Las raíces del silencio</a>. <a href="/experiencias/pulso">Volver a alvaroirles.com</a></p></section>
+<section id="hoja" class="hoja" hidden><div class="caja"><button class="cerrar" aria-label="Cerrar">✕</button><div class="cont"></div></div></section>
+<div id="cargando"><h1>Pulso</h1><div class="vela"><i></i></div><p>Se enciende el claustro</p><button class="gordo" id="entrar">Entrar al claustro</button></div>
+<script type="module" src="juego.js"></script>
+</body></html>
