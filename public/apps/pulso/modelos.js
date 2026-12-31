@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MAT, rep, fbm, ruido, semilla, texLienzo } from './texturas.js';
-import { cara, dorso, GR, TONO, tonoDe, figura, FT } from './fichas.js';
+import { ESTILOS, hoja, silueta, TONO, tonoDe, FT } from './fichas.js';
 import P from './motor.js';
 
 const V3 = THREE.Vector3, PI = Math.PI;
@@ -44,24 +44,24 @@ const tubo = (cx, cy, r, n = 12) => Array.from({ length: n + 1 }, (_, i) => { co
 const cordon = (hw, hd, r, o, y, rad) => { const lob = 0.42 / rad; return barrido(hw, hd, r, tubo(o, y, rad, 16), Math.min(44, lob * 9), (s, t, L) => { const k = Math.round(L * lob) * PI / L; return Math.sqrt(Math.abs(Math.sin(s * k + t * PI))) * rad * 0.34 - rad * 0.14; }, 0.12, 0.3); };
 
 // ---------------------------------------------------------------- fichas
-export const Q = { n: 512, relieve: 56 };
-let geoCuerpo, geoMarco, geoGema, dorsoTex;
-function cuadrado(s, r, hueco) {
-  const c = hueco ? new THREE.Path() : new THREE.Shape(); c.moveTo(-s + r, -s); c.lineTo(s - r, -s); c.absarc(s - r, -s + r, r, -PI / 2, 0); c.lineTo(s, s - r); c.absarc(s - r, s - r, r, 0, PI / 2); c.lineTo(-s + r, s); c.absarc(-s + r, s - r, r, PI / 2, PI); c.lineTo(-s, -s + r); c.absarc(-s + r, -s + r, r, PI, PI * 1.5); return c;
-}
-function prepFichas() {
-  const a = new THREE.ExtrudeGeometry(cuadrado(0.93, 0.15), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 5, curveSegments: 10 }); a.rotateX(-PI / 2); a.translate(0, -0.06, 0); geoCuerpo = a;
-  const s = cuadrado(0.955, 0.17); s.holes.push(cuadrado(0.865, 0.1, 1));
-  const f = y => { const b = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.032, bevelSegments: 6, curveSegments: 12 }); b.rotateX(-PI / 2); b.translate(0, y, 0); return b; };
-  geoMarco = mergeGeometries([f(0.105), f(-0.14)]);
-  geoGema = new THREE.OctahedronGeometry(0.085, 1);
+export const Q = { relieve: 24 }; // anillos de la malla de cada cara
+const geos = new Map(), guardada = (k, f) => { if (!geos.has(k)) geos.set(k, f()); return geos.get(k); };
+// Cuerpo macizo con la silueta del borde. Las siluetas son radiales: 540 radios desde el centro.
+const cuerpo = e => guardada('c' + e, () => { const s = new THREE.Shape(silueta(e).map(([x, y]) => new THREE.Vector2(x * 0.99, -y * 0.99))), g = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.012, bevelSegments: 3, curveSegments: 1 }); g.rotateX(-PI / 2); g.translate(0, -0.06, 0); return g; });
+// Cara con relieve: anillos que van del centro al contorno, así el corte del borde es exacto.
+function relieve(e, h, dir, amp) {
+  const S = silueta(e), n = 270, R = Q.relieve, p = [], nn = [], uv = [], ix = [];
+  // El último anillo baja como un faldón hasta el cuerpo.
+  for (let i = 0; i <= R + 1; i++) for (let j = 0; j <= n; j++) { const q = S[j % n * 2], t = Math.min(1, i / R), x = q[0] * t, z = q[1] * t, u = (x * dir + 1) / 2, v = (z + 1) / 2; p.push(x, i > R ? dir * 0.06 : dir * (0.117 + Math.max(-0.02, h.alto(u, v) * amp)), z); nn.push(0, dir, 0); uv.push(u, v); }
+  for (let i = 0; i <= R; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; if (dir > 0) ix.push(a, a + 1, b, a + 1, b + 1, b); else ix.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g;
 }
 function inyectar(m, u) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vL;uniform float uDis,uGlow,uT,uFoil;uniform vec3 uCol,uEdge;
+varying vec3 vL;uniform float uDis,uGlow,uT,uFoil,uBri;uniform vec3 uCol,uEdge;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
       .replace('#include <map_fragment>', `
@@ -70,38 +70,26 @@ diffuseColor*=texture2D(map,vMapUv,-.7);
 #endif
 float dn=0.;if(uDis>0.){dn=n3(vL*4.5)*.65+n3(vL*13.)*.35;if(dn<uDis*1.15-.05)discard;}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#ifdef USE_ROUGHNESSMAP
+totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vRoughnessMapUv).r*uBri;
+#endif
 if(uDis>0.){float e=1.-smoothstep(0.,.11,dn-(uDis*1.15-.05));totalEmissiveRadiance+=uEdge*e*5.;}
 float rr=max(abs(vL.x),abs(vL.z));
 totalEmissiveRadiance+=uCol*uGlow*(.35*smoothstep(.72,1.,rr)+.9*pow(max(0.,1.-abs(fract(uT*.7)*1.5-length(vL.xz))*7.),2.));
 if(uFoil>0.){float b=pow(max(0.,1.-abs(fract(uT*.13+vL.x*.12+vL.z*.2)-.5)*9.),3.);totalEmissiveRadiance+=uFoil*b*.22*(.6+.4*cos(6.28*(vec3(0.,.33,.67)+vL.x*.7+uT*.2)));}`);
   }; m.customProgramCacheKey = () => 'ficha'; return m;
 }
-export function crearFicha(cid) {
-  if (!geoCuerpo) prepFichas(); dorsoTex ??= dorso(Q.n);
-  const c = P.card(cid), gr = GR[c.g], t = cara(cid, Q.n), col = new THREE.Color(TONO[tonoDe(c)]), g = new THREE.Group();
-  const u = { uDis: { value: 0 }, uGlow: { value: 0 }, uT: reloj, uCol: { value: col }, uEdge: { value: new THREE.Color('#ff7a20') }, uFoil: { value: c.g === 'tormenta' || c.g === 'Canto' ? 1 : c.g === 'torre' ? 0.6 : c.sil ? 0.5 : 0 } };
-  const PM = o => inyectar(new THREE.MeshPhysicalMaterial(o), u), b = k => { const { map, normalMap, aoMap, roughnessMap, metalnessMap } = MAT[k]; return { map, normalMap, aoMap, roughnessMap, metalnessMap, roughness: 1, metalness: 1 }; };
-  const metal = MAT[gr.m]._c && { barro: 0, hueso: 0, vidrio: 0.1, cristal: 0.15, canto: 0.65, oscuro: 0.25 }[gr.m], ru = { barro: 0.85, hueso: 0.42, vidrio: 0.14, cristal: 0.16, canto: 0.24, oscuro: 0.12 }[gr.m];
-  const mc = PM({ map: t.map, normalMap: t.normalMap, emissiveMap: t.emissiveMap, emissive: '#fff', emissiveIntensity: t.arte ? 0.3 : c.g === 'lámpara' || c.g === 'taller' ? 0.08 : 0.26, metalness: metal, ...gr.phys, roughness: ru, ...(t.arte ? { metalness: 0, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4, iridescence: 0, envMapIntensity: 0.7 } : {}) });
-  const N = Q.relieve, gf = new THREE.PlaneGeometry(1.76, 1.76, N, N); gf.rotateX(-PI / 2);
-  { const p = gf.attributes.position, uv = gf.attributes.uv, h = t.hs, n = t.n; for (let i = 0; i < p.count; i++) { const v = 1 - uv.getY(i); uv.setY(i, v); const x = Math.min(n - 2, Math.max(1, uv.getX(i) * n | 0)), y = Math.min(n - 2, Math.max(1, v * n | 0)); p.setY(i, 0.15 + (h[y * n + x] - 0.62) * 0.06); } }
-  const fc = malla(gf, mc);
-  const gd = new THREE.PlaneGeometry(1.76, 1.76); gd.rotateX(PI / 2); { const uv = gd.attributes.uv; void uv; }
-  const fd = malla(gd, PM({ ...dorsoTex, emissive: '#ffcf80', emissiveIntensity: 0.25, roughness: 0.5, metalness: 0.15, clearcoat: 0.4 }), 0, -0.118, 0, 0);
-  const cu = malla(geoCuerpo, PM({ ...b(gr.m), ...gr.phys })), ma = malla(geoMarco, PM({ ...b(gr.borde), ...(gr.borde === 'laton' ? {} : gr.phys), ...(gr.borde === 'barro' ? { color: '#cfb49c' } : {}) }));
-  g.add(cu, ma, fc, fd);
-  const peso = P.GRADOS[c.g].peso, esq = peso < 2 ? [] : peso === 2 ? [[1, -1], [-1, 1]] : [[1, 1], [-1, 1], [1, -1], [-1, -1]];
-  if (esq.length) { const gg = mergeGeometries(esq.flatMap(([x, z]) => { const q = geoGema.clone(); q.scale(1, 0.75, 1); q.translate(x * 0.86, 0.165, z * 0.86); return [q]; })); g.add(malla(gg, PM({ color: col, emissive: col, emissiveIntensity: 0.12, roughness: 0.2, metalness: 0, clearcoat: 1 }), 0, 0, 0, 1)); }
-  g.userData = { u, cid, caraMat: mc, cristal: peso >= 3 };
-  return g;
+// juego: { b: borde, d: dorso }. El dorso y el canto son iguales en todas las fichas del
+// juego, y también la silueta: boca abajo nada delata el grado.
+export function crearFicha(cid, juego) {
+  const c = P.card(cid), F = hoja(juego.b, cid), D = hoja(juego.d, 'd'), col = new THREE.Color(TONO[tonoDe(c)]), g = new THREE.Group(), peso = P.GRADOS[c.g].peso;
+  const u = { uDis: { value: 0 }, uGlow: { value: 0 }, uBri: { value: 0.5 }, uT: reloj, uCol: { value: col }, uEdge: { value: new THREE.Color('#ff7a20') }, uFoil: { value: c.g === 'tormenta' || c.g === 'Canto' ? 0.32 : c.g === 'torre' ? 0.2 : c.sil ? 0.2 : 0 } }, ud = { ...u, uGlow: { value: 0 }, uBri: { value: 0.45 }, uFoil: { value: 0 } };
+  const PM = (o, q) => inyectar(new THREE.MeshPhysicalMaterial(o), q), de = h => ({ map: h.map, normalMap: h.normalMap, roughnessMap: h.orm, metalnessMap: h.orm, roughness: 1, metalness: 1, specularIntensity: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.3 });
+  F.geo ??= relieve(juego.b, F, 1, 0.07); const gd = guardada(`d${juego.b}${juego.d}`, () => relieve(juego.b, D, -1, 0.05));
+  g.add(malla(cuerpo(juego.b), PM(ESTILOS[juego.d].canto, ud)), malla(F.geo, PM(de(F), u)), malla(gd, PM(de(D), ud), 0, 0, 0, 0));
+  g.userData = { u, cid, cristal: peso >= 3 }; return g;
 }
-// Boca abajo todas las fichas del rival son iguales: ni borde ni gemas delatan el grado.
-let tapaCuerpo, tapaMarco;
-export function tapar(g, si) {
-  const U = g.userData; if (!!U.tapada === si) return; U.tapada = si; tapaCuerpo ??= rep('nogal', 1, 1); tapaMarco ??= rep('laton', 1, 1); const [cu, ma, , , ge] = g.children;
-  if (si) { U.orig = [cu.material, ma.material]; cu.material = tapaCuerpo; ma.material = tapaMarco; } else [cu.material, ma.material] = U.orig; if (ge) ge.visible = !si;
-}
-export function soltarFicha(g) { tapar(g, false); g.children.forEach(m => { m.material.dispose(); if (m.geometry !== geoCuerpo && m.geometry !== geoMarco) m.geometry.dispose(); }); }
+export function soltarFicha(g) { g.children.forEach(m => m.material.dispose()); }
 
 // ---------------------------------------------------------------- dados
 const HOYOS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]] };

@@ -39,6 +39,8 @@ src/experiencias.js      las fichas que muestra la web
 - `/experiencias` es la lista y `/experiencias/pulso` la ficha de cada una.
 - `/apps/pulso/` es la experiencia en sí. Es la dirección que conviene compartir: lleva su propia imagen para redes.
 
+Las fichas de Pulso (`public/apps/pulso/fichas/`) son imágenes generadas: 32 fichas en cinco bordes, más cinco dorsos. No se editan a mano. Los diseños están en `herramientas/pulso-fichas/estilos.js` y las ilustraciones originales en `herramientas/pulso-fichas/arte/`; `python hornear.py` las vuelve a generar.
+
 Para añadir otra:
 
 1. Copiar la experiencia, ya construida, en `public/apps/<id>/`. Debe cargar sus archivos con rutas relativas.

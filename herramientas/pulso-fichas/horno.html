@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Grenze:wght@700&display=swap"><script type="importmap">{"imports":{"three":"/three/build/three.module.min.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+import * as TX from '/juego/texturas.js'; import { hornear, ESTILOS } from './estilos.js';
+await Promise.all(["700 40px 'Grenze Gotisch'", '700 40px Grenze'].map(f => document.fonts.load(f))); await TX.hacerTexturas(512, () => { });
+const lz = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; return [c, g]; };
+const mini = {}; // miniaturas sueltas, para montar las hojas al final
+// Una hoja de 640 x 1600 por ficha: color, normal, y abajo brillo+rugosidad+metal y altura.
+window.pieza = async (e, c) => {
+  const { capas: k, sil } = await hornear(e, c), [a, g] = lz(640, 1600); g.drawImage(k.c, 0, 0, 640, 640); if (c == null) { /* el dorso va a sangre */ } g.drawImage(k.n, 0, 640, 640, 640);
+  const [o, q] = lz(320, 320), [m, r] = lz(320, 320); q.drawImage(k.o, 0, 0, 320, 320); r.drawImage(k.e, 0, 0, 320, 320); const O = q.getImageData(0, 0, 320, 320), M = r.getImageData(0, 0, 320, 320).data; for (let i = 0; i < M.length; i += 4) O.data[i] = Math.max(M[i], M[i + 1], M[i + 2]); q.putImageData(O, 0, 0); g.drawImage(o, 0, 1280); g.drawImage(k.h, 320, 1280, 320, 320);
+  const [p, t] = lz(192, 192); t.beginPath(); sil.forEach(([x, y]) => t.lineTo(96 + x * 95, 96 + y * 95)); t.clip(); t.drawImage(k.c, 0, 0, 192, 192); mini[c ?? 'd'] = p; return { hoja: a.toDataURL('image/webp', 0.88), sil };
+};
+window.minis = () => { const [c, g] = lz(192 * 8, 192 * 4); for (let i = 0; i < 32; i++) g.drawImage(mini[i], i % 8 * 192, (i / 8 | 0) * 192); return c.toDataURL('image/webp', 0.86); };
+window.muestra = () => { const [c, g] = lz(384, 192); g.drawImage(mini[23], 0, 0); g.drawImage(mini.d, 192, 0); return c.toDataURL('image/png'); };
+window.listo = Object.keys(ESTILOS);
+</script>

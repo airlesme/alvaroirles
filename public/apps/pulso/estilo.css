@@ -38,7 +38,7 @@ body:not(.juego) #barra,body:not(.juego) #panel,body:not(.juego) #etiquetas{disp
 .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px}.mesas .op{text-align:left}
 label.f{display:grid;grid-template-columns:1fr minmax(0,1.1fr);gap:8px;align-items:center;margin:7px 0}select{font:16px 'Grenze',serif;color:var(--cla);background:#2a180d;border:1px solid #a9803f;border-radius:6px;min-height:44px;padding:0 8px;width:100%}label.c{display:grid;grid-template-columns:28px 1fr;gap:8px;margin:8px 0;align-items:start}label.c input{width:24px;height:24px;margin:0;accent-color:#d99a35}label.c small{display:block;color:#cdb68f;font-size:15px}
 details{margin:14px 0;border-top:1px solid #7a5a2c}summary{font:600 21px var(--t);color:var(--oro);padding:10px 0;cursor:pointer}
-.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.fichas button{border:0;padding:0;min-height:0;position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1}.fichas img{width:100%;height:100%;display:block}.fichas button[aria-pressed=true]{outline:4px solid var(--yo);box-shadow:0 0 18px #ffb840}.fichas button.no{opacity:.35}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.fichas button{border:0;padding:0;min-height:0;position:relative;border-radius:8px;aspect-ratio:1}.mini{display:block;width:100%;aspect-ratio:1}.fichas button[aria-pressed=true]{outline:4px solid var(--yo);box-shadow:0 0 18px #ffb840}.fichas button.no{opacity:.35}
 .pie{position:sticky;bottom:-6px;padding:10px 0 4px;background:linear-gradient(#1a0f0900,#1a0f09 30%);display:flex;gap:6px;align-items:center}.pie button{flex:1}.pie .gordo{font-size:22px;min-height:56px}
 .tiza{font-size:17px;color:#e9ebe4;list-style:none;padding:0!important}.tiza li.l{font:600 22px var(--t);color:#fff;margin-top:10px;border-bottom:1px dashed #ffffff44}.tiza .yo{color:#ffe0a0}.tiza .el{color:#d6c9ff}
 .fin{text-align:center}.fin h2{font-size:clamp(46px,11vw,80px);margin:0}.marcas{display:flex;justify-content:center;gap:36px;font:700 64px/1 var(--t);margin:10px 0}.marcas small{display:block;font:400 17px 'Grenze',serif;color:var(--cla)}.marcas .yo{color:var(--yo)}.marcas .el{color:var(--el)}
@@ -46,3 +46,13 @@ details{margin:14px 0;border-top:1px solid #7a5a2c}summary{font:600 21px var(--t
 @media(min-aspect-ratio:1/1) and (max-height:520px){#titulo{padding:3vh 5vw;}#titulo h1{font-size:96px}.col{gap:2px}.col .gordo{min-height:50px}#detalle{font-size:14px;line-height:1.1}#aviso{font-size:15.5px}button{font-size:16px;min-height:44px}}
 @media(max-width:420px){.op{font-size:14px}.op b{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Taller: elegir borde y dorso */
+#taller{display:none}body.taller #taller{display:block}body.taller #panel,body.taller #barra,body.taller #etiquetas{display:none}
+#taller{position:fixed;left:0;right:0;bottom:0;padding:26px 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(#0a050400,#0a0504e8 26px);z-index:3}
+#taller h2{font:700 32px/1 'Grenze Gotisch',serif;margin:0;color:#f1cd86}#taller h3{font:600 17px/1 'Grenze',serif;margin:8px 0 5px;color:#f1cd86}#nota{margin:4px 0 0;min-height:2.5em;font-size:17px;line-height:1.25;text-shadow:0 1px 3px #000}
+.tallas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tallas button{border:0;padding:0 0 3px;min-height:0;font:400 15px/1.15 'Grenze',serif;border-radius:8px}.tallas .mini{width:min(100%,64px);margin:0 auto 3px}.tallas button[aria-pressed=true]{color:#ffe3a0;font-weight:700;background:#e0b56640;box-shadow:0 0 0 2px #e0b566}
+#taller .fila{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px;margin-top:9px}.par{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.suyas{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-top:10px;font-weight:400;line-height:1.15}.suyas .mini{width:58px;flex:none}.suyas b{display:block;color:#f1cd86;font-size:19px}
+@media(min-aspect-ratio:1/1){#taller{left:auto;top:0;width:min(400px,46vw);padding:22px 22px 14px 34px;background:linear-gradient(90deg,#0a050400,#0a0504e8 34px);display:none;overflow-y:auto}body.taller #taller{display:flex;flex-direction:column;justify-content:center}}
+@media(min-aspect-ratio:1/1) and (max-height:520px){#taller{padding-block:8px}body.taller #taller{justify-content:flex-start}#taller .tallas .mini{width:44px}#nota{min-height:0;font-size:15px}#taller h3{margin:5px 0 3px}}

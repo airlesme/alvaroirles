@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import P from './motor.js';
 import * as TX from './texturas.js';
 import * as M from './modelos.js';
-import { TONO, tonoDe, GR, banda, miniatura, cargarArte } from './fichas.js';
+import { TONO, tonoDe, GR, banda, miniatura, muestra, ESTILOS, cargar, valeJuego, nombreJuego, juegoAlAzar } from './fichas.js';
 import { Efectos } from './fx.js';
 import { crearEscena } from './escena.js';
 import { arrancar, son, poner, animo, estadoMusica } from './sonido.js';
@@ -13,14 +13,16 @@ const $ = q => document.querySelector(q), V3 = THREE.Vector3, v3 = M.v3, qX = a 
 const esc_ = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const tactil = matchMedia('(pointer:coarse)').matches, calmado = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NIVEL = { novicio: ['Novicio', 'Juega de corazón y rara vez discute los dados.', 'La novicia de la galería'], jugador: ['Cristalista', 'Calcula bandas y responde en el pulso.', 'El cristalista del segundo círculo'], tahur: ['Tahúr', 'Descuenta tus fichas y piensa el pulso entero.', 'La tahúra del puente'] };
-let CF = { dific: 'jugador', sitio: 1 - 1, mano: 'aprender', esc0: 'Ninguna', esc1: 'Ninguna', apuesta: 'A nada', ayudas: true, rapido: false, efectos: true, musica: true, calidad: 'auto', propia: [], libres: null, calle: null };
+let CF = { dific: 'jugador', sitio: 1 - 1, mano: 'aprender', esc0: 'Ninguna', esc1: 'Ninguna', apuesta: 'A nada', ayudas: true, rapido: false, efectos: true, musica: true, calidad: 'auto', propia: [], libres: null, calle: null, fichas: { b: 0, d: 0 } };
 try { Object.assign(CF, JSON.parse(localStorage.getItem('pulso3d') || '{}')); } catch (e) { /* sin memoria */ }
+if (!valeJuego(CF.fichas)) CF.fichas = { b: 0, d: 0 };
 const guarda = () => { try { localStorage.setItem('pulso3d', JSON.stringify(CF)); } catch (e) { /* sin memoria */ } };
 
 // ------------------------------------------------------------ disposición
 const APA = { W: 17.6, D: 11.2, regla: [0, 0], ficha0: [0, 2.55], ficha1: [0, -2.55], monton0: [-4.1, 2.5], monton1: [-4.1, -2.5], bote: [6.4, -0.4], cuna: [-6.3, 0.1], rb: 1, dado: 0.72, mano1: [0, -4.75], em: 0.62, adornos: [['lampara', -7.7, -4.3, 0.85], ['torre', 7.7, -4.35, 0.85], ['naranjo', -7.7, 4.3, 0.8], ['brasero', 7.7, 4.2, 0.8]] };
 const VER = { W: 9.9, D: 18.6, regla: [0, -1.6], ficha0: [0, 1.0], ficha1: [0, -4.2], monton0: [-3.35, 1.0], monton1: [-3.35, -4.2], bote: [3.3, -4.2], cuna: [3.3, 1.0], rb: 0.84, dado: 0.68, mano1: [0, -6.85], em: 0.6, adornos: [['lampara', -4.05, -8.3, 0.62], ['torre', 4.05, -8.3, 0.62], ['brasero', -3.9, 8, 0.7], ['naranjo', 3.9, 8, 0.7]] };
 let L, vertical, mesa, regla, cubo, adornos = [], fx, E, claustro, dados = {}, juegoCam, manoPx = [], T = 0, modo = 'titulo', kCam = 0;
+let juegos = [CF.fichas, CF.fichas]; // con qué fichas juega cada uno: borde y dorso
 const G = { s: null, cfg: null, fin: null, tut: false, serie: null }, vis = new Map(), et = {};
 let rev = [true, false], sel = null, fuente = null, espera = null, ficha = 0, logs = [], arrastre = null, sobre = null, vel = 1, avisoTxt = ['', ''];
 
@@ -77,11 +79,10 @@ function destino(u) {
   for (const p of [0, 1]) { i = s.P[p].monton.indexOf(u); if (i >= 0) { const f = L['monton' + p]; return { p: v3(f[0] + azar(u, 2) * 0.12, 0.1 + i * 0.3 * L.em, f[1] + azar(u, 3) * 0.12), q: qY(azar(u, 5) * 0.5), s: L.em, sombra: 1 }; } }
   return null;
 }
-function crearVis() { for (const v of vis.values()) { E.e.remove(v.o); M.soltarFicha(v.o); } vis.clear(); for (const u in G.s.inst) { const o = M.crearFicha(G.s.inst[u].cid); o.userData.uid = u; o.traverse(q => { q.userData.uid = u; }); E.e.add(o); vis.set(u, { o, busy: 0 }); } }
+function crearVis() { for (const v of vis.values()) { E.e.remove(v.o); M.soltarFicha(v.o); } vis.clear(); for (const u in G.s.inst) { const o = M.crearFicha(G.s.inst[u].cid, juegos[G.s.inst[u].owner]); o.userData.uid = u; o.traverse(q => { q.userData.uid = u; }); E.e.add(o); vis.set(u, { o, busy: 0 }); } }
 function ponSombra(v, k) { if (v.somb !== k) { v.somb = k; v.o.children.forEach(m => { m.castShadow = !!k; }); } }
 function seguir(dt) {
   if (!G.s) return; const k = 1 - Math.exp(-dt * 11);
-  const s = G.s, ab = cara1(); for (const [u, v] of vis) M.tapar(v.o, s.inst[u].owner === 1 && !ab && (s.P[1].hand.includes(u) || (s.table[1] === u && !rev[1])));
   for (const [u, v] of vis) { if (v.busy) continue; const d = destino(u); if (!d) { v.o.visible = false; continue; } v.o.visible = true; v.o.position.lerp(d.p, k); v.o.quaternion.slerp(d.q, k); v.o.scale.setScalar(v.o.scale.x + (d.s - v.o.scale.x) * k); ponSombra(v, d.sombra); }
 }
 async function volar(u, dur = 0.55, alto = 2, o = {}) {
@@ -148,9 +149,20 @@ function configurar() {
   return { rules, calle: CF.calle ?? !!S[3], escuela: [CF.esc0, CF.esc1], dific: CF.dific, apuesta: CF.apuesta, ayudas: CF.ayudas, nombre: CF.libres ? 'Reglas a medida' : S[0] };
 }
 function manoMia(cfg) { const n = P.handSize(cfg); if (CF.mano === 'propia' && P.validaMano(cfg, CF.esc0, CF.propia).ok) return CF.propia.slice(); if (CF.mano === 'aprender') { const h = P.manoAlAzar(cfg, CF.esc0, Math.random, P.MANOS_APRENDER[0].slice(0, n)); if (h) return h; } return P.manoAlAzar(cfg, CF.esc0); }
-function empezar(manos) {
-  const cfg = configurar(); let h = manos; if (!h) { h = [manoMia(cfg)]; h[1] = (CF.mano === 'aprender' && P.manoAlAzar(cfg, CF.esc1, Math.random, P.MANOS_APRENDER[1])) || P.manoAlAzar(cfg, CF.esc1); G.serie = { n: CF.libres ? 1 : P.SITIOS[CF.sitio][4], g: [0, 0], manos: h }; }
-  G.tut = false; G.cfg = cfg; G.s = P.newGame(cfg, h); sentarse(); const tk = ++ficha; partida(tk).catch(falla);
+// Trae las hojas de las fichas que van a salir y suelta las de la partida anterior.
+async function vestir(rival) {
+  const nuevos = [{ ...CF.fichas }, rival], pide = [...new Set(Object.values(G.s.inst).map(i => `${nuevos[i.owner].b},${i.cid}`))].map(k => k.split(',').map(Number)); pide.push([nuevos[0].d, 'd'], [nuevos[1].d, 'd']);
+  const tk = ficha, lento = setTimeout(() => { if (tk === ficha) hoja('<h2>Se abren los saquitos</h2><p>Cada uno saca sus fichas.</p>', null, false); }, 250);
+  try { const suelta_ = await cargar(pide, E.r); chk(tk); juegos = nuevos; return suelta_; } finally { clearTimeout(lento); }
+}
+async function empezar(manos) {
+  const cfg = configurar(); let h = manos; if (!h) { h = [manoMia(cfg)]; h[1] = (CF.mano === 'aprender' && P.manoAlAzar(cfg, CF.esc1, Math.random, P.MANOS_APRENDER[1])) || P.manoAlAzar(cfg, CF.esc1); G.serie = { n: CF.libres ? 1 : P.SITIOS[CF.sitio][4], g: [0, 0], manos: h, rival: juegoAlAzar(CF.fichas) }; }
+  const tk = await sentar(P.newGame(cfg, h), G.serie.rival, false); if (tk) { G.cfg = cfg; partida(tk).catch(falla); }
+}
+// Prepara la partida con sus fichas y se sienta; si no cargan, lo dice y deja reintentar.
+async function sentar(s, rival, tut) {
+  const tk = ++ficha; for (const v of vis.values()) { E.e.remove(v.o); M.soltarFicha(v.o); } vis.clear(); espera = null; guia = []; G.s = s;
+  try { const suelta_ = await vestir(rival); G.tut = tut; sentarse(); suelta_(); return tk; } catch (e) { if (e === 'abort' || tk !== ficha) return 0; console.error(e); G.s = null; hoja(`<h2>Faltan fichas</h2><p>${esc_(e.message || e)}</p><div class="pie"><button data-a="salir">Volver</button><button class="gordo" data-a="otra">Probar otra vez</button></div>`, a => { if (a === 'salir') aTitulo(); else if (tut) tutorial(); else empezar(G.serie?.manos); }, false); return 0; }
 }
 const falla = e => { if (e !== 'abort') { console.error(e); aviso('Algo ha fallado en la mesa.', String(e.message || e)); } };
 function sentarse() {
@@ -159,7 +171,7 @@ function sentarse() {
 }
 async function repartir(tk) { const s = G.s, n = Math.max(s.P[0].hand.length, s.P[1].hand.length), l = []; await dormir(kCam > 0.9 ? 300 : 1300); chk(tk); for (let i = 0; i < n; i++) for (const p of [0, 1]) { const u = s.P[p].hand[i]; if (!u) continue; vis.get(u).busy = 0; son('vuelta'); l.push(volar(u, 0.5, 1.6)); await dormir(75); chk(tk); } await Promise.all(l); chk(tk); }
 async function partida(tk) {
-  const s = G.s, R = s.cfg.rules; aviso('Se reparten las fichas.'); await repartir(tk); apunta(`Tira primero ${s.thrower === 0 ? 'tú' : 'el rival'}, por sorteo.`);
+  const s = G.s, R = s.cfg.rules; aviso('Se reparten las fichas.', `El rival trae las suyas: ${nombreJuego(juegos[1])}.`); apunta(`Tus fichas: ${nombreJuego(juegos[0])}. Las del rival: ${nombreJuego(juegos[1])}.`); await repartir(tk); apunta(`Tira primero ${s.thrower === 0 ? 'tú' : 'el rival'}, por sorteo.`);
   while (!P.isOver(s)) {
     P.startLatido(s); rev = [true, false]; pintaRegla(); puntos(); apunta(`Latido ${s.latido}`, 'l'); aviso(''); M.pulsoU.value = 1; son('punto'); await cartel(`Latido ${s.latido}`, s.thrower === 0 ? 'Tiras tú los dados' : 'Tira el rival', '#ffd98a', 1000); chk(tk);
     if (!R.dosTurbios) { P.rollClaro(s); aviso('Rueda el dado claro.'); await tirar(['claro']); chk(tk); apunta(`Claro ${s.claro}: el pulso irá de ${s.claro + 1} a ${s.claro + 6}.`); if (R.manoCasa) await manoCasa(tk); await tonoDia(tk); }
@@ -240,9 +252,9 @@ async function finPartida(tk) {
 // ------------------------------------------------------------ partida guiada
 const rectPx = (x, z, r, y = 0.3) => { const a = _v.set(x - r, y, z - r).project(E.c), x0 = (a.x + 1) / 2 * innerWidth, y0 = (1 - a.y) / 2 * innerHeight, b = _v.set(x + r, y, z + r).project(E.c); return [x0, y0, (b.x + 1) / 2 * innerWidth - x0, (1 - b.y) / 2 * innerHeight - y0]; };
 let guia = [];
-function tutorial() {
-  const rules = {}; for (const [k] of P.REGLAS) rules[k] = false; G.tut = true; G.serie = null; const cfg = { rules, calle: true, escuela: ['Ninguna', 'Ninguna'], dific: 'jugador', apuesta: 'A nada', ayudas: true, nombre: 'Partida guiada' };
-  const s = G.s = P.newGame(cfg, TUT_MANOS.map(h => h.map(P.byName))); s.N = 4; s.forced = TUT_DADOS.slice(); s.thrower = 0; sentarse(); const tk = ++ficha, U = (p, n) => Object.values(s.inst).find(i => i.owner === p && P.card(i.cid).n === n).uid;
+async function tutorial() {
+  const rules = {}; for (const [k] of P.REGLAS) rules[k] = false; G.serie = null; const cfg = { rules, calle: true, escuela: ['Ninguna', 'Ninguna'], dific: 'jugador', apuesta: 'A nada', ayudas: true, nombre: 'Partida guiada' };
+  const s = P.newGame(cfg, TUT_MANOS.map(h => h.map(P.byName))); s.N = 4; s.forced = TUT_DADOS.slice(); s.thrower = 0; const tk = await sentar(s, juegoAlAzar(CF.fichas), true); if (!tk) return; const U = (p, n) => Object.values(s.inst).find(i => i.owner === p && P.card(i.cid).n === n).uid;
   const sit = k => () => rectPx(L[k][0], L[k][1], k.startsWith('ficha') ? 1.25 : 1.25), dado = k => () => { const d = sitioDado(k); return rectPx(d.x, d.z, 0.62, 0.6); }, cardR = u => () => { const i = s.P[0].hand.indexOf(u); if (i < 0) return null; const a = pxMano(i, s.P[0].hand.length); return [a.x - a.t / 2 - 2, a.y - a.t / 2 - 2, a.t + 4, a.t + 4]; };
   const HL = { claro: dado('claro'), turbio: dado('turbio'), dados: sit('cuna'), strip: () => { const w = 4.5, a = rectPx(0, L.regla[1], 0.62), l = rectPx(-w, L.regla[1], 0.1), r = rectPx(w, L.regla[1], 0.1); return [l[0], a[1], r[0] - l[0], a[3]]; }, mano: () => [4, innerHeight - manoPx.hh - 2, vertical ? innerWidth - 8 : manoPx.der, manoPx.hh], mesa0: sit('ficha0'), mesa1: sit('ficha1'), monton0: sit('monton0'), monton1: sit('monton1'), bote: sit('bote'), fuera: () => null, botones: () => null, aviso: () => null };
   const decir = (t, hl) => { aviso(t, ''); guia = hl; };
@@ -266,8 +278,9 @@ $('#hoja').addEventListener('change', e => { const b = e.target.closest('[data-a
 const op = (a, v, on, t, d) => `<button class="op" data-a="${a}" data-v="${v}" aria-pressed="${on}"><b>${esc_(t)}</b>${esc_(d)}</button>`, selec = (a, t, l, v) => `<label class="f"><span>${t}</span><select data-a="${a}" id="s-${a}">${l.map(([k, n]) => `<option value="${esc_(k)}"${k === v ? ' selected' : ''}>${esc_(n)}</option>`).join('')}</select></label>`, casilla = (a, t, d, v) => `<label class="c"><input type="checkbox" data-a="${a}" id="c-${a}"${v ? ' checked' : ''}><span>${esc_(t)}${d ? `<small>${esc_(d)}</small>` : ''}</span></label>`;
 function abrirMesa(abierto) {
   const c = configurar(), sc = $('#hoja .cont').scrollTop, n = P.handSize(c), val = P.validaMano(c, CF.esc0, CF.propia);
-  hoja(`<h2>¿Aquí cómo se echa?</h2><h3>Rival</h3><div class="tres">${Object.entries(NIVEL).map(([k, v]) => op('dific', k, CF.dific === k, v[0], v[1])).join('')}</div><h3>Mesa</h3><div class="mesas">${P.SITIOS.map((s, i) => op('sitio', i, !CF.libres && CF.sitio === i, s[0], s[2])).join('')}</div><h3>Tu mano</h3><div class="tres">${op('mano', 'aprender', CF.mano === 'aprender', 'De aprender', 'Equilibrada, para cualquier tirada')}${op('mano', 'azar', CF.mano === 'azar', 'Al azar', 'Lo que salga del saquito')}${op('mano', 'propia', CF.mano === 'propia', 'La elijo yo', CF.propia.length ? (val.ok ? 'Mano lista. Tocar para cambiarla' : val.msg) : `${n} fichas de 32`)}</div>
+  hoja(`<h2>¿Aquí cómo se echa?</h2><h3>Rival</h3><div class="tres">${Object.entries(NIVEL).map(([k, v]) => op('dific', k, CF.dific === k, v[0], v[1])).join('')}</div><h3>Mesa</h3><div class="mesas">${P.SITIOS.map((s, i) => op('sitio', i, !CF.libres && CF.sitio === i, s[0], s[2])).join('')}</div><h3>Tu mano</h3><div class="tres">${op('mano', 'aprender', CF.mano === 'aprender', 'De aprender', 'Equilibrada, para cualquier tirada')}${op('mano', 'azar', CF.mano === 'azar', 'Al azar', 'Lo que salga del saquito')}${op('mano', 'propia', CF.mano === 'propia', 'La elijo yo', CF.propia.length ? (val.ok ? 'Mano lista. Tocar para cambiarla' : val.msg) : `${n} fichas de 32`)}</div><button class="suyas" data-a="tallar">${muestra(CF.fichas.b)}${muestra(CF.fichas.d, 1)}<span><b>Tus fichas</b>${esc_(nombreJuego(CF.fichas))}. Tocar para cambiarlas</span></button>
   <details${abierto ? ' open' : ''}><summary>Escuelas, apuesta y reglas a medida</summary>${selec('esc0', 'Tu escuela', Object.keys(P.ESCUELAS).map(k => [k, k]), CF.esc0)}<p>${esc_(P.ESCUELAS[CF.esc0])}</p>${selec('esc1', 'Escuela del rival', Object.keys(P.ESCUELAS).map(k => [k, k]), CF.esc1)}<p>${esc_(P.ESCUELAS[CF.esc1])}</p>${selec('apuesta', 'Se juega', P.APUESTAS.map(k => [k, k]), CF.apuesta)}${casilla('calle', 'Edición de calle', 'Permite fichas de Silencio, una por mano.', c.calle)}${P.REGLAS.map(r => casilla('r-' + r[0], r[1], r[2], c.rules[r[0]])).join('')}</details><div class="pie"><button class="gordo" data-a="ya">Sentarse a la mesa</button></div>`, (a, v) => {
+    if (a === 'tallar') return taller(true);
     if (a === 'ya') { if (CF.mano === 'propia' && !P.validaMano(configurar(), CF.esc0, CF.propia).ok) return elegirMano(); guarda(); arrancar(); return empezar(); }
     if (a === 'dific' || a === 'mano' || a === 'esc0' || a === 'esc1' || a === 'apuesta') CF[a] = v; if (a === 'sitio') { CF.sitio = +v; CF.libres = null; CF.calle = null; } if (a === 'calle') CF.calle = v; if (a.startsWith('r-')) { CF.libres = { ...configurar().rules, [a.slice(2)]: v }; CF.calle = configurar().calle; } guarda(); if (a === 'mano' && v === 'propia') return elegirMano(); abrirMesa($('#hoja details')?.open);
   }); $('#hoja .cont').scrollTop = sc;
@@ -275,12 +288,12 @@ function abrirMesa(abierto) {
 const orden = P.CARDS.map(c => c.id);
 function elegirMano() {
   const c = configurar(), v = P.validaMano(c, CF.esc0, CF.propia), n = P.handSize(c); const sc = $('#hoja .cont').scrollTop, ya = $('#hoja .cont').dataset.v === 'mano';
-  hoja(`<h2>Tu mano: ${CF.propia.length} de ${n}</h2><p>${c.rules.peso ? `Peso ${P.pesoDe(CF.propia)} de ${P.pesoMax(c)}. ` : ''}${esc_(v.msg)}</p><div class="fichas">${orden.map(i => `<button data-a="f" data-v="${i}" aria-label="${esc_(nm(i))}" aria-pressed="${CF.propia.includes(i)}" class="${P.card(i).sil && !c.calle ? 'no' : ''}"><img alt="" src="${miniatura(i)}"></button>`).join('')}</div><div class="pie"><button data-a="azar">Al azar</button><button class="gordo" data-a="ok"${v.ok ? '' : ' disabled'}>Usar esta mano</button></div>`, (a, x) => { if (a === 'ok') return abrirMesa(); if (a === 'azar') CF.propia = P.manoAlAzar(c, CF.esc0); if (a === 'f') { x = +x; if (CF.propia.includes(x)) CF.propia = CF.propia.filter(q => q !== x); else if (CF.propia.length < n && (c.calle || !P.card(x).sil)) CF.propia.push(x); } guarda(); elegirMano(); });
+  hoja(`<h2>Tu mano: ${CF.propia.length} de ${n}</h2><p>${c.rules.peso ? `Peso ${P.pesoDe(CF.propia)} de ${P.pesoMax(c)}. ` : ''}${esc_(v.msg)}</p><div class="fichas">${orden.map(i => `<button data-a="f" data-v="${i}" aria-label="${esc_(nm(i))}" aria-pressed="${CF.propia.includes(i)}" class="${P.card(i).sil && !c.calle ? 'no' : ''}">${miniatura(i, CF.fichas.b)}</button>`).join('')}</div><div class="pie"><button data-a="azar">Al azar</button><button class="gordo" data-a="ok"${v.ok ? '' : ' disabled'}>Usar esta mano</button></div>`, (a, x) => { if (a === 'ok') return abrirMesa(); if (a === 'azar') CF.propia = P.manoAlAzar(c, CF.esc0); if (a === 'f') { x = +x; if (CF.propia.includes(x)) CF.propia = CF.propia.filter(q => q !== x); else if (CF.propia.length < n && (c.calle || !P.card(x).sil)) CF.propia.push(x); } guarda(); elegirMano(); });
   $('#hoja .cont').dataset.v = 'mano'; if (ya) $('#hoja .cont').scrollTop = sc;
 }
 function abrirLibro() {
   const dentro = modo === 'juego' && G.s ? G.s.cfg : null;
-  hoja(`<h2>Cómo se juega</h2>${dentro ? `<p><strong>${esc_(dentro.nombre)}.</strong> ${esc_(P.REGLAS.filter(r => dentro.rules[r[0]]).map(r => `${r[1]}: ${r[2]}`).join(' ') || 'Sin reglas de casa.')}</p>` : ''}<ol><li>Rueda el <strong>dado claro</strong>. Ya se sabe entre qué sumas caerá el pulso.</li><li>Cada uno pone <strong>una ficha</strong> boca abajo.</li><li>Se descubren y rueda el <strong>dado turbio</strong>. La suma es el pulso.</li><li>Por turnos, podéis <strong>quemar una ficha</strong> de la mano para mover el turbio un punto. Empieza quien va por detrás y acaba cuando los dos pasáis seguidos.</li><li>Gana la ficha que <strong>resuena</strong>, es decir, la que tiene la suma en su banda. Si resuenan las dos, la de más fuerza. El ganador se lleva la mesa y el bote; si no gana nadie, todo queda en el bote.</li></ol><h3>Dobles: el Silencio</h3><p>Si los dados acaban iguales no se mira la banda. El Silencio se come la ficha más fuerte y la otra va al bote.</p><h3>El final</h3><p>Tras cinco latidos se suma la fuerza de las fichas de cada montón. Gana quien suma más; con empate, quien tiene más fichas.</p><h3>Palabras grabadas</h3><ul>${Object.entries(P.CLAVES).map(([k, v]) => `<li><strong>${k}.</strong> ${v}</li>`).join('')}</ul><h3>Primera fundición</h3><p id="ficha-txt">Toca una ficha para leerla.</p><div class="fichas">${orden.map(i => `<button data-a="f" data-v="${i}" aria-label="${esc_(nm(i))}"><img alt="" loading="lazy" src="${miniatura(i)}"></button>`).join('')}</div>`, (a, v) => { const c = P.card(+v), t = $('#ficha-txt'); t.innerHTML = `<strong>${esc_(c.n)}</strong>, ${P.GRADOS[c.g].nombre.toLowerCase()}${c.t ? ', ' + c.t : ''}. Banda ${banda(c)}, fuerza ${c.f}.${c.k ? ` ${c.k}: ${P.CLAVES[c.k]}` : ''} ${c.tx ? `<em>${esc_(c.tx)}</em>` : ''}`; t.scrollIntoView({ block: 'nearest' }); });
+  hoja(`<h2>Cómo se juega</h2>${dentro ? `<p><strong>${esc_(dentro.nombre)}.</strong> ${esc_(P.REGLAS.filter(r => dentro.rules[r[0]]).map(r => `${r[1]}: ${r[2]}`).join(' ') || 'Sin reglas de casa.')}</p>` : ''}<ol><li>Rueda el <strong>dado claro</strong>. Ya se sabe entre qué sumas caerá el pulso.</li><li>Cada uno pone <strong>una ficha</strong> boca abajo.</li><li>Se descubren y rueda el <strong>dado turbio</strong>. La suma es el pulso.</li><li>Por turnos, podéis <strong>quemar una ficha</strong> de la mano para mover el turbio un punto. Empieza quien va por detrás y acaba cuando los dos pasáis seguidos.</li><li>Gana la ficha que <strong>resuena</strong>, es decir, la que tiene la suma en su banda. Si resuenan las dos, la de más fuerza. El ganador se lleva la mesa y el bote; si no gana nadie, todo queda en el bote.</li></ol><h3>Dobles: el Silencio</h3><p>Si los dados acaban iguales no se mira la banda. El Silencio se come la ficha más fuerte y la otra va al bote.</p><h3>El final</h3><p>Tras cinco latidos se suma la fuerza de las fichas de cada montón. Gana quien suma más; con empate, quien tiene más fichas.</p><h3>Palabras grabadas</h3><ul>${Object.entries(P.CLAVES).map(([k, v]) => `<li><strong>${k}.</strong> ${v}</li>`).join('')}</ul><h3>Primera fundición</h3><p id="ficha-txt">Toca una ficha para leerla.</p><div class="fichas">${orden.map(i => `<button data-a="f" data-v="${i}" aria-label="${esc_(nm(i))}">${miniatura(i, CF.fichas.b)}</button>`).join('')}</div>`, (a, v) => { const c = P.card(+v), t = $('#ficha-txt'); t.innerHTML = `<strong>${esc_(c.n)}</strong>, ${P.GRADOS[c.g].nombre.toLowerCase()}${c.t ? ', ' + c.t : ''}. Banda ${banda(c)}, fuerza ${c.f}.${c.k ? ` ${c.k}: ${P.CLAVES[c.k]}` : ''} ${c.tx ? `<em>${esc_(c.tx)}</em>` : ''}`; t.scrollIntoView({ block: 'nearest' }); });
 }
 function abrirTiza() { hoja(`<h2>Pizarra</h2><ul class="tiza">${logs.map(([t, c]) => `<li class="${c}">${esc_(t)}</li>`).join('') || '<li>Aún no hay nada apuntado.</li>'}</ul>`); const c = $('#hoja .cont'); c.scrollTop = c.scrollHeight; }
 function abrirAjustes() {
@@ -288,18 +301,40 @@ function abrirAjustes() {
     if (a === 'salir') return aTitulo(); if (a === 'nueva') return abrirMesa(); CF[a] = v; if (a === 'efectos' || a === 'musica') poner(a, v); if (a === 'ayudas' && G.s && !G.tut) { G.s.cfg.ayudas = v; pinta(); } if (a === 'rapido') vel = v ? 0.55 : 1; if (a === 'calidad') { E.calidad(v === 'auto' ? (tactil ? 1 : 2) : +v); medir(); } guarda();
   });
 }
-function aTitulo() { animo('mesa'); ficha++; espera = null; guia = []; modo = 'titulo'; document.body.className = 'titulo'; for (const v of vis.values()) { E.e.remove(v.o); M.soltarFicha(v.o); } vis.clear(); G.s = null; E.sil = 0; cerrarHoja(); $('#cartel').classList.remove('ve'); pintaRegla(); exponer(); }
-// Fichas de muestra sobre la mesa en la portada
-function exponer() { const s = G.s = P.newGame({ rules: {}, calle: true, escuela: ['', ''], dific: 'jugador' }, [['Tormenta', 'Cantero', 'El Canto'], ['Sincoro', 'Torre de Esencia', 'Mecha']].map(h => h.map(P.byName))); crearVis(); const H = s.P; s.table = [H[0].hand.shift(), H[1].hand.shift()]; H[0].monton = H[0].hand.splice(0); s.bote = H[1].hand.splice(0); rev = [true, true]; }
+async function aTitulo() { animo('mesa'); ficha++; espera = null; guia = []; modo = 'titulo'; document.body.className = 'titulo'; for (const v of vis.values()) { E.e.remove(v.o); M.soltarFicha(v.o); } vis.clear(); G.s = null; E.sil = 0; quitarProbada(); cerrarHoja(); $('#cartel').classList.remove('ve'); pintaRegla(); await exponer().catch(e => { if (e !== 'abort') console.error(e); }); }
+// Fichas de muestra sobre la mesa en la portada: las tuyas contra unas al azar
+async function exponer() { const tk = ficha, s = P.newGame({ rules: {}, calle: true, escuela: ['', ''], dific: 'jugador' }, [['Tormenta', 'Cantero', 'El Canto'], ['Sincoro', 'Torre de Esencia', 'Mecha']].map(h => h.map(P.byName))), rival = juegoAlAzar(CF.fichas); const suelta_ = await cargar([...Object.values(s.inst).map(i => [i.owner ? rival.b : CF.fichas.b, i.cid]), [CF.fichas.d, 'd'], [rival.d, 'd']], E.r); chk(tk); juegos = [{ ...CF.fichas }, rival]; G.s = s; crearVis(); suelta_(); const H = s.P; s.table = [H[0].hand.shift(), H[1].hand.shift()]; H[0].monton = H[0].hand.splice(0); s.bote = H[1].hand.splice(0); rev = [true, true]; }
+
+// ------------------------------------------------------------ taller: elegir borde y dorso
+const PRUEBAS = ['Tormenta', 'Cantero', 'El Canto', 'Mecha', 'Torre de Esencia', 'Sincoro', 'Volcán', 'Manantial'].map(P.byName);
+const pr = { o: null, n: 0, giro: 0, meta: 0, inc: 0, ag: null, vuelve: false, turno: 0 };
+function quitarProbada() { pr.turno++; if (pr.o) { E.e.remove(pr.o); M.soltarFicha(pr.o); pr.o = null; } }
+async function probar() {
+  const t = ++pr.turno, j = { ...CF.fichas }, cid = PRUEBAS[pr.n]; pintaTaller();
+  try { const suelta_ = await cargar([[j.b, cid], [j.d, 'd']], E.r); if (t !== pr.turno) return; if (pr.o) { E.e.remove(pr.o); M.soltarFicha(pr.o); } pr.o = M.crearFicha(cid, j); pr.o.traverse(q => { q.castShadow = false; }); E.e.add(pr.o); suelta_(); } catch (e) { console.error(e); if (t === pr.turno) $('#nota').textContent = e.message; }
+}
+function pintaTaller() {
+  const f = (id, k, rev_) => { $(id).innerHTML = ESTILOS.map((e, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${CF.fichas[k] === i}">${muestra(i, rev_)}<span>${rev_ ? e.dorso : e.borde}</span></button>`).join(''); }; if (!$('#bordes').children.length) { f('#bordes', 'b'); f('#dorsos', 'd', 1); }
+  for (const b of document.querySelectorAll('#taller [data-k]')) b.setAttribute('aria-pressed', CF.fichas[b.dataset.k] === +b.dataset.v); $('#nota').textContent = Math.abs(pr.meta) % 2 ? ESTILOS[CF.fichas.d].nd : ESTILOS[CF.fichas.b].nb;
+}
+function taller(vuelve) {
+  ficha++; espera = null; guia = []; for (const v of vis.values()) { E.e.remove(v.o); M.soltarFicha(v.o); } vis.clear(); G.s = null; E.sil = 0; cerrarHoja(); $('#cartel').classList.remove('ve'); modo = 'taller'; document.body.className = 'taller'; Object.assign(pr, { giro: 0, meta: 0, inc: 0, ag: null, vuelve }); medir(); pintaRegla(); probar();
+}
+const verLado = k => { const x = Math.round(pr.giro / Math.PI); pr.meta = Math.abs(x) % 2 === k ? x : x + 1; };
+$('#taller').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; arrancar(); son(b.dataset.k ? 'ficha' : 'toque'); if (b.dataset.k) { CF.fichas = { ...CF.fichas, [b.dataset.k]: +b.dataset.v }; guarda(); verLado(b.dataset.k === 'd' ? 1 : 0); probar(); } else if (b.id === 'ta-voltear') { pr.meta++; pintaTaller(); } else if (b.id === 'ta-otra') { pr.n = (pr.n + 1) % PRUEBAS.length; verLado(0); probar(); } else { const v = pr.vuelve; aTitulo(); if (v) abrirMesa(); } });
+function moverProbada(dt) {
+  const o = pr.o; if (!o) return; const k = 1 - Math.exp(-dt * 8), g = pr.ag, r = $('#taller').getBoundingClientRect(), W = vertical ? innerWidth : r.left, H = vertical ? r.top : innerHeight, d = juegoCam.d * 0.5, m = aMundo(W / 2, H / 2 + (vertical ? 6 : 0), Math.min(W * 0.8, H * (vertical ? 0.8 : 0.72)), d);
+  pr.giro += (pr.meta * Math.PI - pr.giro) * k; if (!g) pr.inc *= 1 - k; const v = calmado ? 0 : 1; o.position.copy(m.p); o.scale.setScalar(m.s); o.quaternion.copy(qCam()).multiply(qX(pr.inc + (g ? g.dy : 0) + 0.1 + Math.sin(T * 0.8) * 0.07 * v)).multiply(qZ(-pr.giro - (g ? g.dx : 0) + Math.sin(T * 0.6) * 0.22 * v));
+}
 
 // ------------------------------------------------------------ entrada
 const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
 const enMano = (x, y) => { const s = G.s; if (!s || modo !== 'juego') return null; const h = s.P[0].hand; for (const pasada of [0, 1]) for (let i = h.length - 1; i >= 0; i--) { if (!pasada && h[i] !== sel) continue; const a = pxMano(i, h.length), k = h[i] === sel ? 1.2 : 1; if (Math.abs(x - a.x) < a.t / 2 * k && Math.abs(y - a.y + (k > 1 ? a.t * 0.15 : 0)) < a.t / 2 * k) return h[i]; } return null; };
 const tocable = () => espera && ['choose', 'manoCasa'].includes(espera.tipo) || (espera?.tipo === 'pulso' && P.canBurn(G.s, 0));
 const cv = $('#gl');
-cv.addEventListener('pointerdown', e => { arrancar(); const u = enMano(e.clientX, e.clientY); if (u) { if (tocable()) { arrastre = { uid: u, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, va: false, era: sel === u }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* nada */ } } return; } tocarMundo(e.clientX, e.clientY); });
-cv.addEventListener('pointermove', e => { if (arrastre) { arrastre.x = e.clientX; arrastre.y = e.clientY; if (!arrastre.va && espera?.tipo === 'choose' && Math.hypot(e.clientX - arrastre.x0, e.clientY - arrastre.y0) > 14) { arrastre.va = true; sel = arrastre.uid; pinta(); } } else if (e.pointerType === 'mouse') { const u = enMano(e.clientX, e.clientY); if (u !== sobre) { sobre = u; cv.style.cursor = u && tocable() ? 'pointer' : ''; } raton.x = e.clientX / innerWidth - 0.5; raton.y = e.clientY / innerHeight - 0.5; } });
-const suelta = e => { const a = arrastre; arrastre = null; if (!a) return; if (a.va) { if (a.y < innerHeight - manoPx.hh - manoPx.tam * 0.35 && espera?.tipo === 'choose') responde({ uid: a.uid }); return; } if (e.type === 'pointercancel') return; son('toque'); if (a.era) { if (espera?.tipo === 'choose') return responde({ uid: a.uid }); sel = null; } else { sel = a.uid; fuente = null; } pinta(); };
+cv.addEventListener('pointerdown', e => { arrancar(); if (modo === 'taller') { pr.ag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, n: 0 }; cv.setPointerCapture(e.pointerId); return; } const u = enMano(e.clientX, e.clientY); if (u) { if (tocable()) { arrastre = { uid: u, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, va: false, era: sel === u }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* nada */ } } return; } tocarMundo(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', e => { if (pr.ag) { const g = pr.ag, x = e.clientX - g.x, y = e.clientY - g.y; g.dx = x * 0.011; g.dy = Math.max(-0.8, Math.min(0.8, y * 0.006)); g.n = Math.max(g.n, Math.hypot(x, y)); return; } if (arrastre) { arrastre.x = e.clientX; arrastre.y = e.clientY; if (!arrastre.va && espera?.tipo === 'choose' && Math.hypot(e.clientX - arrastre.x0, e.clientY - arrastre.y0) > 14) { arrastre.va = true; sel = arrastre.uid; pinta(); } } else if (e.pointerType === 'mouse') { const u = enMano(e.clientX, e.clientY); if (u !== sobre) { sobre = u; cv.style.cursor = u && tocable() ? 'pointer' : ''; } raton.x = e.clientX / innerWidth - 0.5; raton.y = e.clientY / innerHeight - 0.5; } });
+const suelta = e => { if (pr.ag) { const g = pr.ag; pr.ag = null; if (g.n < 8) { if (e.type === 'pointerup') { son('vuelta'); pr.meta++; } } else { pr.giro += g.dx; pr.inc += g.dy; pr.meta = Math.round(pr.giro / Math.PI); } pintaTaller(); return; } const a = arrastre; arrastre = null; if (!a) return; if (a.va) { if (a.y < innerHeight - manoPx.hh - manoPx.tam * 0.35 && espera?.tipo === 'choose') responde({ uid: a.uid }); return; } if (e.type === 'pointercancel') return; son('toque'); if (a.era) { if (espera?.tipo === 'choose') return responde({ uid: a.uid }); sel = null; } else { sel = a.uid; fuente = null; } pinta(); };
 cv.addEventListener('pointerup', suelta); cv.addEventListener('pointercancel', suelta); const raton = { x: 0, y: 0 };
 function tocarMundo(x, y) {
   pt.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(pt, E.c); const h = ray.intersectObjects([...[...vis.values()].filter(v => v.o.visible).map(v => v.o), ...adornos], true)[0]; if (!h) { if (sel) { sel = null; pinta(); } if (espera) { espera.mira = null; if (espera.tipo !== 'tut') pinta(); } return; }
@@ -316,7 +351,7 @@ function tocarAdorno(a) {
 // ------------------------------------------------------------ bucle
 const pTit = v3(0, 0, 0), qTit = new THREE.Quaternion(), mTmp = new THREE.Matrix4(), hist = [];
 function camara(dt) {
-  kCam += ((modo === 'juego' ? 1 : 0) - kCam) * (1 - Math.exp(-dt * (calmado ? 20 : 1.9))); if (modo === 'juego' && kCam > 0.998) kCam = 1; const a = -0.42 + Math.sin(T * 0.09) * 0.3, R = vertical ? 21 : 18.5; pTit.set(Math.sin(a) * R, vertical ? 7.5 : 4.6 + Math.sin(T * 0.13) * 0.6, Math.cos(a) * R); mTmp.lookAt(pTit, v3(vertical ? 0 : -4.6, vertical ? 1.6 : 2.2, -2), v3(0, 1, 0)); qTit.setFromRotationMatrix(mTmp);
+  kCam += ((modo !== 'titulo' ? 1 : 0) - kCam) * (1 - Math.exp(-dt * (calmado ? 20 : 1.9))); if (modo !== 'titulo' && kCam > 0.998) kCam = 1; const a = -0.42 + Math.sin(T * 0.09) * 0.3, R = vertical ? 21 : 18.5; pTit.set(Math.sin(a) * R, vertical ? 7.5 : 4.6 + Math.sin(T * 0.13) * 0.6, Math.cos(a) * R); mTmp.lookAt(pTit, v3(vertical ? 0 : -4.6, vertical ? 1.6 : 2.2, -2), v3(0, 1, 0)); qTit.setFromRotationMatrix(mTmp);
   const k = kCam * kCam * (3 - 2 * kCam); E.c.position.lerpVectors(pTit, juegoCam.p, k); E.c.quaternion.slerpQuaternions(qTit, juegoCam.q, k); E.c.position.x += raton.x * 0.5 * k; E.c.position.z += raton.y * 0.3 * k;
   if (E.temblor > 0.001 && !calmado) { E.c.position.x += (Math.random() - 0.5) * E.temblor; E.c.position.z += (Math.random() - 0.5) * E.temblor; E.temblor *= Math.exp(-dt * 9); } E.c.updateMatrixWorld();
 }
@@ -331,7 +366,7 @@ const fondoClaustro = v => { claustro.children.forEach((o, i) => { if (i > 1) o.
 function paso(ms) {
   requestAnimationFrame(paso); const real = window.__alto ? 0 : Math.min(0.25, (ms - ant) / 1000 || 0.016), dt = Math.min(real, 0.05); ant = ms; if (document.hidden) return; T += dt; M.reloj.value = T;
   for (let i = tws.length - 1; i >= 0; i--) { const t = tws[i]; t.t += Math.min(real, 0.12); const r = Math.min(1, t.t / t.d); t.fn(t.ease(r), r); if (r >= 1) { tws.splice(i, 1); t.r(); } }
-  M.pulsoU.value = Math.max(0, M.pulsoU.value - dt * 0.7); camara(dt); seguir(dt); fx.tick(dt); ambiente(dt); rotulos(); fondoClaustro(kCam < 1); if (tws.length || arrastre || ++cuadro % 12 === 0) E.sombras(); if (!window.__ciego) E.pinta(dt, T);
+  M.pulsoU.value = Math.max(0, M.pulsoU.value - dt * 0.7); camara(dt); seguir(dt); if (modo === 'taller') moverProbada(dt); fx.tick(dt); ambiente(dt); rotulos(); fondoClaustro(kCam < 1); if (tws.length || arrastre || ++cuadro % 12 === 0) E.sombras(); if (!window.__ciego) E.pinta(dt, T);
   if (CF.calidad === 'auto' && T > 3) { hist.push(real); if (hist.length > 90) { const m = hist.slice().sort((a, b) => a - b)[45]; hist.length = 0; if (m > 0.036 && !window.__fija && E.aligera()) medir(); } }
 }
 function ambiente(dt) {
@@ -340,14 +375,14 @@ function ambiente(dt) {
   if (mesa.userData.nerv) mesa.userData.nerv.emissiveIntensity = (0.75 + 0.3 * Math.sin(T * 0.9) + M.pulsoU.value * 2.6) * si; { const S = claustro.children[0].userData; S.brasa.emissiveIntensity = 2.1 * fl * si; S.lampara.emissiveIntensity = 2.4 * si; claustro.children[1].material.color.setScalar(2.6 * (0.94 + 0.06 * fl) * si); if (Math.random() < dt * 4) fx.p.emite({ x: -23.6 + (Math.random() - 0.5) * 2, y: -6, z: -2.4 + (Math.random() - 0.5) * 2, vy: 1.4 + Math.random(), d: 1.8, s: 0.16, k: 0, c: new THREE.Color('#ffb060'), c1: new THREE.Color('#ff3000'), rem: 3 }); }
   if (mesa.userData.gemas) mesa.userData.gemas.emissiveIntensity = (0.22 + 0.12 * Math.sin(T * 1.3) + M.pulsoU.value * 2) * si; claustro.userData.nerv.emissiveIntensity = (0.8 + 0.4 * Math.sin(T * 0.9)) * si; claustro.userData.lamparas.emissiveIntensity = 4 * fl * si;
   while (tPart > 0.09) { tPart -= 0.09; const j = modo === 'juego', c = new THREE.Color(Math.random() < 0.75 ? '#ffcf90' : '#a8efe2'); fx.p.emite({ x: (Math.random() - 0.5) * (j ? L.W * 1.1 : 26), y: Math.random() * (j ? 3 : 8), z: (Math.random() - 0.5) * (j ? L.D * 1.1 : 26), vx: 0.1, vy: 0.06, vz: 0.05, d: 5 + Math.random() * 4, s: 0.05 + Math.random() * 0.06, s1: 0.05, c, al: 0.55 * si, rem: 0.25, fr: 0.99 }); }
-  for (const u of vis.values()) { const c = u.o.userData; if (c.cristal && u.o.visible) c.caraMat.emissiveIntensity = 0.24 + 0.08 * Math.sin(T * 2 + c.cid) + (P.card(c.cid).g === 'tormenta' && Math.sin(T * 1.1 + c.cid * 3) > 0.985 ? 1.2 : 0); }
+  for (const u of vis.values()) { const c = u.o.userData; if (c.cristal && u.o.visible) c.u.uBri.value = 0.5 + 0.18 * Math.sin(T * 2 + c.cid) + (P.card(c.cid).g === 'tormenta' && Math.sin(T * 1.1 + c.cid * 3) > 0.985 ? 1.2 : 0); }
 }
 async function inicio() {
   const barra = $('.vela i').style, espera_ = ms => new Promise(r => setTimeout(r, ms)); barra.width = '4%';
   await Promise.race([Promise.all(["700 40px 'Grenze Gotisch'", "600 40px 'Grenze Gotisch'", "400 20px Grenze", "600 20px Grenze"].map(f => document.fonts.load(f))), espera_(4000)]).catch(() => { });
-  const arte = cargarArte(); E = crearEscena(cv); fx = new Efectos(E.e, E.c, tactil ? 1400 : 3000); const n = CF.calidad === 'auto' ? (tactil ? 1 : 2) : +CF.calidad; M.Q.n = n > 1 ? 768 : 512; M.Q.relieve = n > 1 ? 72 : 56;
-  await TX.hacerTexturas(n > 1 ? 1024 : 512, k => { barra.width = 4 + k * 66 + '%'; }); await Promise.race([arte, espera_(15000)]); claustro = M.crearClaustro(n); E.e.add(claustro); barra.width = '80%'; await espera_(20);
-  dados.claro = M.crearDado(false, n > 1 ? 40 : 26); dados.turbio = M.crearDado(true, n > 1 ? 40 : 26); dados.claro.quaternion.copy(qCara(5, 0.3)); dados.turbio.quaternion.copy(qCara(3, -0.4)); E.e.add(dados.claro, dados.turbio); E.calidad(n); medir(); barra.width = '92%'; await espera_(20); exponer(); poner('efectos', CF.efectos); poner('musica', CF.musica);
+  E = crearEscena(cv); fx = new Efectos(E.e, E.c, tactil ? 1400 : 3000); const n = CF.calidad === 'auto' ? (tactil ? 1 : 2) : +CF.calidad; M.Q.relieve = n > 1 ? 40 : 24;
+  await TX.hacerTexturas(n > 1 ? 1024 : 512, k => { barra.width = 4 + k * 66 + '%'; }); claustro = M.crearClaustro(n); E.e.add(claustro); barra.width = '80%'; await espera_(20);
+  dados.claro = M.crearDado(false, n > 1 ? 40 : 26); dados.turbio = M.crearDado(true, n > 1 ? 40 : 26); dados.claro.quaternion.copy(qCara(5, 0.3)); dados.turbio.quaternion.copy(qCara(3, -0.4)); E.e.add(dados.claro, dados.turbio); E.calidad(n); medir(); barra.width = '92%'; await Promise.race([exponer().catch(e => console.error(e)), espera_(15000)]); poner('efectos', CF.efectos); poner('musica', CF.musica);
   camara(1); E.r.compile(E.e, E.c); barra.width = '100%'; document.body.className = 'titulo'; requestAnimationFrame(paso); await espera_(150);
   // El navegador no deja sonar nada sin un toque: la portada se abre con él y la música entra a la vez.
   arrancar(); await espera_(200);
@@ -355,9 +390,9 @@ async function inicio() {
   $('#cargando').classList.add('fuera'); setTimeout(() => $('#cargando').remove(), 1000);
   for (const k of ['pointerup', 'keydown']) addEventListener(k, arrancar, { once: true, capture: true });
   let tr; addEventListener('resize', () => { clearTimeout(tr); tr = setTimeout(medir, 60); });
-  $('#t-jugar').onclick = () => { arrancar(); son('toque'); abrirMesa(); }; $('#t-aprender').onclick = () => { arrancar(); son('toque'); tutorial(); }; $('#t-libro').onclick = $('#b-libro').onclick = () => { arrancar(); son('toque'); abrirLibro(); }; $('#b-tiza').onclick = () => { son('toque'); abrirTiza(); }; $('#b-menu').onclick = () => { son('toque'); abrirAjustes(); };
+  $('#t-jugar').onclick = () => { arrancar(); son('toque'); abrirMesa(); }; $('#t-aprender').onclick = () => { arrancar(); son('toque'); tutorial(); }; $('#t-fichas').onclick = () => { arrancar(); son('toque'); taller(false); }; $('#t-libro').onclick = $('#b-libro').onclick = () => { arrancar(); son('toque'); abrirLibro(); }; $('#b-tiza').onclick = () => { son('toque'); abrirTiza(); }; $('#b-menu').onclick = () => { son('toque'); abrirAjustes(); };
   addEventListener('keydown', e => { if (!$('#hoja').hidden) { if (e.key === 'Escape' && !$('#hoja .cerrar').hidden) cerrarHoja(); return; } if (!espera || e.target.tagName === 'BUTTON' && e.key === 'Enter') return; const h = G.s.P[0].hand, n = +e.key; if (n >= 1 && n <= h.length && tocable()) { sel = h[n - 1]; pinta(); } if (e.key === 'Enter') $('#botones .gordo:not(:disabled)')?.click(); if (e.key === 'ArrowUp') $('#b-subir')?.click(); if (e.key === 'ArrowDown') $('#b-bajar')?.click(); if (e.key === 'p') $('#b-pasar')?.click(); });
   // Acceso para pruebas automáticas; en la página publicada no existe.
-  if (window.__prueba) window.__pulso = { musica: estadoMusica, G, P, get espera() { return espera; }, responde, vis, E, px: () => G.s.P[0].hand.map((u, i) => ({ u, ...pxMano(i, G.s.P[0].hand.length) })), vel: v => { vel = v; } };
+  if (window.__prueba) window.__pulso = { musica: estadoMusica, G, P, get espera() { return espera; }, responde, vis, E, pr, get juegos() { return juegos; }, get modo() { return modo; }, px: () => G.s.P[0].hand.map((u, i) => ({ u, ...pxMano(i, G.s.P[0].hand.length) })), vel: v => { vel = v; } };
 }
 inicio().catch(e => { console.error(e); $('#cargando p').textContent = 'Este navegador no ha podido abrir la mesa en 3D: ' + (e.message || e); });
